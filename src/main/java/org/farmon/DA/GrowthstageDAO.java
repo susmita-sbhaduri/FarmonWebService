@@ -28,4 +28,10 @@ public class GrowthstageDAO extends GrowthstageJpaController{
         query.setParameter("currentstageid", stageid);
         return query.getResultList();
     }
+    
+    public int getMaxGrowthstageId() {
+        EntityManager em = getEntityManager();
+        TypedQuery<Integer> query = em.createNamedQuery("Growthstage.maxGrowthStageId", Integer.class);        
+        return query.getSingleResult();
+    }
 }

@@ -3718,6 +3718,48 @@ public class MasterDataServices {
         }
     }
     
+    public int getMaxGrowthStageId() {
+        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+        try {
+            return stagedao.getMaxGrowthstageId();
+        } catch (NoResultException e) {
+            System.out.println("No records in growthstage table");
+            return 0;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getMaxGrowthStageId().");
+            //            return DB_SEVERE;
+            return 0;
+        }
+    }
+    
+    public int addGrowthStageRecord(GrowthStageDTO growthstgrec) {
+        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            Growthstage rec = new Growthstage();
+            rec.setId(Integer.valueOf(growthstgrec.getId()));
+            rec.setCropid(Integer.valueOf(growthstgrec.getCropId()));
+            rec.setHarvestid(Integer.valueOf(growthstgrec.getHarvestId()));
+            rec.setProductid(Integer.valueOf(growthstgrec.getProductId()));
+            rec.setCurrentstageid(Integer.valueOf(growthstgrec.getCurrentStageId()));
+            rec.setCount(Integer.valueOf(growthstgrec.getProductCount()));
+            rec.setLifecycleid(Integer.valueOf(growthstgrec.getLifeCycleId()));
+            mysqlDate = formatter.parse(growthstgrec.getUpdateDate());
+            rec.setDate(mysqlDate);
+            
+            stagedao.create(rec);
+            return SUCCESS;
+        } catch (PreexistingEntityException e) {
+            System.out.println("Record is already there for this Growthstage record");
+            return DB_DUPLICATE;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in addGrowthStageRecord.");
+            return DB_SEVERE;
+        }
+    }
+    
     public int addSensorDataRecord(SensorDTO sensorRec) {
         SensorDataDAO sensordao = new SensorDataDAO(utx, emf);
         try {
