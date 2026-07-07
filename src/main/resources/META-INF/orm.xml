@@ -323,6 +323,15 @@
     <named-query name="Inventory.deleteByCropId">
         <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid</query>
     </named-query>
+    <named-query name="Sales.distinctHarSales">
+        <query>SELECT DISTINCT s.harvestid FROM Sales s</query>
+    </named-query>
+    <named-query name="Sales.cropIdForHar">
+        <query>SELECT DISTINCT s.cropid FROM Sales s WHERE s.harvestid =:harvestid</query>
+    </named-query>
+    <named-query name="Sales.cropprodHarCropSales">
+        <query>SELECT DISTINCT s.productid FROM Sales s WHERE s.harvestid = :harvestid AND s.cropid = :cropid</query>
+    </named-query>
     <named-query name="Sales.getMaxSalesId">
         <query>SELECT MAX(s.id) FROM Sales s</query>
     </named-query>

@@ -75,4 +75,28 @@ public class SalesDAO extends SalesJpaController{
         List<Integer> shopids = query.getResultList();
         return shopids;
     }
+    
+    public List<Integer> getDintictHarSales() {
+        EntityManager em = getEntityManager();
+        TypedQuery<Integer> query = em.createNamedQuery("Sales.distinctHarSales", Integer.class);        
+        List<Integer> harvestids = query.getResultList();
+        return harvestids;
+    }
+    
+    public List<Integer> getCropidForHarSales(int harvestid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Integer> query = em.createNamedQuery("Sales.cropIdForHar", Integer.class); 
+        query.setParameter("harvestid", harvestid);
+        List<Integer> cropids = query.getResultList();
+        return cropids;
+    }
+    
+    public List<Integer> getCropProdForHarCropSales(int harvestid, int cropid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Integer> query = em.createNamedQuery("Sales.cropprodHarCropSales", Integer.class); 
+        query.setParameter("harvestid", harvestid);
+        query.setParameter("cropid", cropid);
+        List<Integer> cropprodids = query.getResultList();
+        return cropprodids;
+    }
 }

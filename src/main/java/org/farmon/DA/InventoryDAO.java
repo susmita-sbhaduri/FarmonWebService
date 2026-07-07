@@ -78,6 +78,8 @@ public class InventoryDAO extends InventoryJpaController{
         return harvestids;
     }
     
+    
+    
     public List<Integer> getDintictHarInv() {
         EntityManager em = getEntityManager();
         TypedQuery<Integer> query = em.createNamedQuery("Inventory.distinctHarInv", Integer.class);        

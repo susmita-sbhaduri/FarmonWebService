@@ -3117,6 +3117,8 @@ public class MasterDataServices {
         }
     }
     
+    
+    
     public int getMaxInventoryId() {
         InventoryDAO invdao = new InventoryDAO(utx, emf);
         try {
@@ -3307,6 +3309,72 @@ public class MasterDataServices {
             System.out.println(exception + " has occurred in "
                     + "delCropProductForCropid(String resid).");
             return DB_SEVERE;
+        }
+    }
+    
+    public List<HarvestDTO> getDistinctHarvSales() {
+        SalesDAO salesdao = new SalesDAO(utx, emf);
+        HarvestDTO record = new HarvestDTO();
+        List<HarvestDTO> recordList = new ArrayList<>();
+        try {
+            List<Integer> harvestlist = salesdao.getDintictHarSales();
+            for (int i = 0; i < harvestlist.size(); i++) {
+                record = getHarvestRecForId(String.valueOf(harvestlist.get(i)));
+                recordList.add(record);
+                record = new HarvestDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No zero or non-zero Sales record");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getDistinctHarvSales().");
+            return null;
+        }
+    }
+    
+    public List<CropDTO> getCropForHarvSales(String harvestid) {
+        SalesDAO salesdao = new SalesDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        List<CropDTO> recordList = new ArrayList<>();
+        try {
+            List<Integer> croplist = salesdao.getCropidForHarSales(Integer.parseInt(harvestid));
+            for (int i = 0; i < croplist.size(); i++) {
+                record = getCropForId(String.valueOf(croplist.get(i)));
+                recordList.add(record);
+                record = new CropDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Sales record for the given harvestid");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getCropForHarvSales().");
+            return null;
+        }
+    }
+    
+    public List<CropProductDTO> getCropProdHarvCropSales(String harvestid, String cropid) {
+        SalesDAO salesdao = new SalesDAO(utx, emf);
+        CropProductDTO record = new CropProductDTO();
+        List<CropProductDTO> recordList = new ArrayList<>();
+        try {
+            List<Integer> cropprodlist = salesdao.getCropProdForHarCropSales(
+                    Integer.parseInt(harvestid)
+                   ,Integer.parseInt(cropid));
+            for (int i = 0; i < cropprodlist.size(); i++) {
+                record = getCropprodForCropProd(String.valueOf(cropid),
+                        String.valueOf(cropprodlist.get(i)));
+                recordList.add(record);
+                record = new CropProductDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Sales record for the given harvestid and cropid");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getCropProdHarvCropSales().");
+            return null;
         }
     }
     
