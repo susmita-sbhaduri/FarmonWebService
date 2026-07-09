@@ -299,8 +299,14 @@
     <named-query name="Inventory.lastInvForCrop">
         <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.currentqty &gt; 0 ORDER BY i.lastupdatedate DESC, i.id DESC</query>
     </named-query>
+    <named-query name="Inventory.firstInvForCrop">
+        <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.currentqty &gt; 0 ORDER BY i.lastupdatedate ASC, i.id ASC</query>
+    </named-query>
     <named-query name="Inventory.invForCropProdHar">
         <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid ORDER BY i.lastupdatedate, i.id</query>
+    </named-query>
+    <named-query name="Inventory.saleForCropProdHar">
+        <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.currentqty &lt; 0</query>
     </named-query>
     <named-query name="Inventory.lastInvForCropDt">
         <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.lastupdatedate =:lastupdatedate ORDER BY i.lastupdatedate DESC, i.id DESC</query>

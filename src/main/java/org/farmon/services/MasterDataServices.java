@@ -2880,10 +2880,43 @@ public class MasterDataServices {
             }
             return record;
         } catch (NoResultException e) {
-            System.out.println("Inventory for this crop+product+harvest");
+            System.out.println("No Inventory record for this crop+product+harvest");
             return null;
         } catch (Exception exception) {
             System.out.println(exception + " has occurred in getLatestInvForCrop().");
+            return null;
+        }
+    }
+    
+    public InvDetails getFirstInvForCrop(String cropid, String prodid, String harvestid) {
+        InventoryDAO invdao = new InventoryDAO(utx, emf);
+        InvDetails record = new InvDetails();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            Inventory invrecord = invdao.getFirstInvForCrop(Integer.parseInt(cropid),
+                    Integer.parseInt(prodid), Integer.parseInt(harvestid));
+            record.setInventoryId(invrecord.getId().toString());
+            record.setCropId(cropid);
+            record.setCropName("");
+            record.setProductId(prodid);
+            record.setProductName(getCropprodForCropProd(cropid, prodid).getProductName());
+            record.setProductUnit(getCropprodForCropProd(cropid, prodid).getUnit());
+            record.setHarvestId(harvestid);            
+            record.setCurrentQty(String.format("%.2f", invrecord.getCurrentqty()));
+            mysqlDate = invrecord.getLastupdatedate();
+            if (mysqlDate == null) {
+                record.setLastupdatedate(null);
+            } else {
+                record.setLastupdatedate(formatter.format(mysqlDate));
+            }
+            return record;
+        } catch (NoResultException e) {
+            System.out.println("No Inventory record for this crop+product+harvest");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getFirstInvForCrop().");
             return null;
         }
     }
@@ -2932,6 +2965,42 @@ public class MasterDataServices {
             return null;
         } catch (Exception exception) {
             System.out.println(exception + " has occurred in getTotalInvCropProdHar().");
+            return null;
+        }
+    }
+    
+    public List<InventoryDTO> getSaleListCropProdHar(String cropid, String prodid, String harvestid) {
+        InventoryDAO invdao = new InventoryDAO(utx, emf);
+        InventoryDTO record = new InventoryDTO();
+        List<InventoryDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Inventory> invlist = invdao.getSaleForCropProdHar(Integer.parseInt(cropid)
+                    , Integer.parseInt(prodid), Integer.parseInt(harvestid));
+            for (int i = 0; i < invlist.size(); i++) 
+            {
+                record.setInventoryId(invlist.get(i).getId().toString());
+                record.setCropId(cropid);            
+                record.setProductId(prodid);            
+                record.setHarvestId(harvestid);            
+                record.setCurrentQty(String.format("%.2f", invlist.get(i).getCurrentqty()));
+                mysqlDate = invlist.get(i).getLastupdatedate();
+                if (mysqlDate == null) {
+                    record.setLastupdatedate(null);
+                } else {
+                    record.setLastupdatedate(formatter.format(mysqlDate));
+                }
+                recordList.add(record);
+                record = new InventoryDTO();
+            }            
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No sales records in Inventory table for this crop, prod, harvest");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getSaleForCropProdHar().");
             return null;
         }
     }

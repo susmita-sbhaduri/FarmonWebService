@@ -50,9 +50,28 @@ public class InventoryDAO extends InventoryJpaController{
         return query.getSingleResult();
     }
     
+    public Inventory getFirstInvForCrop(int cropid, int prodid, int harvestid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Inventory> query = em.createNamedQuery("Inventory.firstInvForCrop", Inventory.class);
+        query.setParameter("cropid", cropid);
+        query.setParameter("prodid", prodid);
+        query.setParameter("harvestid", harvestid);
+        query.setMaxResults(1);            
+        return query.getSingleResult();
+    }
+    
     public List<Inventory> getInvForCropProdHar(int cropid, int prodid, int harvestid) {
         EntityManager em = getEntityManager();
         TypedQuery<Inventory> query = em.createNamedQuery("Inventory.invForCropProdHar", Inventory.class);
+        query.setParameter("cropid", cropid);
+        query.setParameter("prodid", prodid);
+        query.setParameter("harvestid", harvestid);                    
+        return query.getResultList();
+    }
+    
+    public List<Inventory> getSaleForCropProdHar(int cropid, int prodid, int harvestid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Inventory> query = em.createNamedQuery("Inventory.saleForCropProdHar", Inventory.class);
         query.setParameter("cropid", cropid);
         query.setParameter("prodid", prodid);
         query.setParameter("harvestid", harvestid);                    
@@ -70,6 +89,7 @@ public class InventoryDAO extends InventoryJpaController{
         return query.getSingleResult();
     }
     
+        
     public List<Integer> getInvHarForCrop(int id) {
         EntityManager em = getEntityManager();
         TypedQuery<Integer> query = em.createNamedQuery("Inventory.invHarForCrop", Integer.class);
