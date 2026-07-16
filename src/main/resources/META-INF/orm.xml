@@ -317,6 +317,10 @@
     <named-query name="Inventory.totalCropProdHarNeg">
         <query>SELECT SUM(i.currentqty) FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid= :harvestid AND i.currentqty &lt; 0</query>
     </named-query>
+    <named-query name="Inventory.stockBfrSalesDt">
+        <query>SELECT COALESCE(SUM(i.currentqty), 0) FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid= :harvestid AND i.lastupdatedate &lt;= :salesdate</query>
+    </named-query>
+    
     <named-query name="Inventory.distinctHarInv">
         <query>SELECT DISTINCT i.hasvestid FROM Inventory i</query>
     </named-query>

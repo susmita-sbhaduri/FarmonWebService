@@ -143,6 +143,22 @@ public class InventoryDAO extends InventoryJpaController{
         BigDecimal total = totalNegative.add(totalPositive);
         return (total != null) ? total : BigDecimal.ZERO;
     }
+    
+    public BigDecimal getInvStockBeforeSale(int cropid, int prodid, int harvestid, Date salesdate) {
+        EntityManager em = getEntityManager();
+        TypedQuery<BigDecimal> query = em.createNamedQuery("Inventory.stockBfrSalesDt", BigDecimal.class);
+        
+        query.setParameter("cropid", cropid);
+        query.setParameter("prodid", prodid);
+        query.setParameter("harvestid", harvestid);
+        query.setParameter("salesdate", salesdate);
+        BigDecimal total = query.getSingleResult();
+        if(total == null)
+           total = BigDecimal.ZERO;
+       
+        return (total != null) ? total : BigDecimal.ZERO;
+    }
+    
     public int getMaxInventoryId() {
         EntityManager em = getEntityManager();
         TypedQuery<Integer> query = em.createNamedQuery("Inventory.getMaxInventoryId", Integer.class);        

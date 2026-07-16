@@ -2969,6 +2969,24 @@ public class MasterDataServices {
         }
     }
     
+    public InventoryDTO getInvStockBeforeSaledt(String cropid, String prodid, String harvestid,
+            Date salesdate) {
+        InventoryDAO invdao = new InventoryDAO(utx, emf);
+        InventoryDTO record = new InventoryDTO();
+        try {
+            BigDecimal total = invdao.getInvStockBeforeSale(Integer.parseInt(cropid)
+                    , Integer.parseInt(prodid), Integer.parseInt(harvestid), salesdate);
+            record.setCurrentQty(total.toPlainString());
+            return record;
+        } catch (NoResultException e) {
+            System.out.println("No records in Inventory table");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getInvStockBeforeSaledt().");
+            return null;
+        }
+    }
+    
     public List<InventoryDTO> getSaleListCropProdHar(String cropid, String prodid, String harvestid) {
         InventoryDAO invdao = new InventoryDAO(utx, emf);
         InventoryDTO record = new InventoryDTO();
