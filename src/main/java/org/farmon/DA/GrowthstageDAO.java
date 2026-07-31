@@ -34,4 +34,18 @@ public class GrowthstageDAO extends GrowthstageJpaController{
         TypedQuery<Integer> query = em.createNamedQuery("Growthstage.maxGrowthStageId", Integer.class);        
         return query.getSingleResult();
     }
+    
+    public List<Integer> getGrowthStagesForLCId() {
+        EntityManager em = getEntityManager();
+        TypedQuery<Integer> query = em.createNamedQuery("Growthstage.growthStagesForLCId", Integer.class);              
+        return query.getResultList();
+    }
+    
+    public Growthstage getLatestLcRec(int lcid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Growthstage> query = em.createNamedQuery("Growthstage.latestLCRecord", Growthstage.class);
+        query.setParameter("lcid", lcid);
+        query.setMaxResults(1);            
+        return query.getSingleResult();
+    }
 }

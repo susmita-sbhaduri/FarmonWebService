@@ -382,6 +382,12 @@
     <named-query name="Growthstage.maxGrowthStageId">
         <query>SELECT MAX(g.id) FROM Growthstage g</query>
     </named-query>
+    <named-query name="Growthstage.growthStagesForLCId">
+        <query>SELECT DISTINCT(g.lifecycleid) FROM Growthstage g</query>
+    </named-query>
+    <named-query name="Growthstage.latestLCRecord">
+        <query>SELECT g FROM Growthstage g WHERE g.lifecycleid = :lcid ORDER BY g.date DESC, g.id DESC</query>
+    </named-query>
 <!--    <named-native-query 
         name="Resourcecrop.sumByResId" 
         result-set-mapping="RescropSummaryMapping">

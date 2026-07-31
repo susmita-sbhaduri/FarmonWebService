@@ -3887,6 +3887,68 @@ public class MasterDataServices {
         }
     }
     
+    public List<GrowthStageDTO> getGrowthStageLCIdList() {
+        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+        List<GrowthStageDTO> recordList = new ArrayList<>();
+        GrowthStageDTO record = new GrowthStageDTO();
+        try {
+            List<Integer> LCIdList = stagedao.getGrowthStagesForLCId();
+            for (int i = 0; i < LCIdList.size(); i++) {
+                record.setLifeCycleId(String.valueOf(LCIdList.get(i)));
+                recordList.add(record);
+                record = new GrowthStageDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No records in growthstage table");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getGrowthStageLCIdList().");
+            return null;
+        }
+    }
+    
+    public GrowthStageDTO getLatestGrthStgRecForLC(String lcid){
+        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+        GrowthStageDTO record = new GrowthStageDTO();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            Growthstage stagerec = stagedao.getLatestLcRec(Integer.parseInt(lcid));
+            record.setId(stagerec.getId().toString());
+            record.setHarvestId(stagerec.getHarvestid().toString());
+            record.setHarvestName(getHarvestRecForId(stagerec.getHarvestid().toString()).getHarvestName());
+            record.setSiteName(getHarvestRecForId(stagerec.getHarvestid().toString()).getSiteName());
+            record.setCropId(stagerec.getCropid().toString());
+            record.setCropName(getCropForId(stagerec.toString()).getCropName());
+            record.setProductId(stagerec.getProductid().toString());
+            record.setProductName(getCropprodForCropProd(stagerec.getCropid().toString()
+                    , stagerec.getProductid().toString()).getProductName());
+            record.setCurrentStageId(stagerec.getCurrentstageid().toString());
+            record.setCurrentStageName(getStageForCropProdStgid(stagerec.getCropid().toString()
+                    , stagerec.getProductid().toString()
+                    , stagerec.getCurrentstageid().toString()).getProdStageName());
+            record.setLifeCycleId(stagerec.getLifecycleid().toString());
+            record.setProductCount(stagerec.getCount().toString());
+            mysqlDate = stagerec.getDate();
+            if (mysqlDate == null) {
+                record.setUpdateDate(null);
+            } else {
+                record.setUpdateDate(formatter.format(mysqlDate));
+            }
+            return record;
+        }
+        catch (NoResultException e) {
+            System.out.println("No records in growthstage table with the given LifecycleId");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getLatestGrthStgRecForLC().");
+            return null;
+        }
+
+    }
+    
     public int addGrowthStageRecord(GrowthStageDTO growthstgrec) {
         GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
         Date mysqlDate;
