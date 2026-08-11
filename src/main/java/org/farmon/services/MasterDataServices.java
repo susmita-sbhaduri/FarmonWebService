@@ -1378,6 +1378,11 @@ public class MasterDataServices {
                     record.setExpenseCategory(explist.get(i).getExpensetype());
                     record.setExpenseName(getEmpNameForId(explist.get(i).getExpenserefid().toString()).getName());
                 }
+                
+                if (explist.get(i).getExpensetype().equals("SALE")) {
+                    record.setExpenseCategory(explist.get(i).getExpensetype());
+                    record.setExpenseName(getSalesRecordForId(explist.get(i).getExpenserefid().toString()).getProductname());
+                }
 
                 record.setCost(String.format("%.2f", explist.get(i).getExpediture()));
                 totalcost = totalcost + explist.get(i).getExpediture().floatValue();
@@ -3461,6 +3466,94 @@ public class MasterDataServices {
             return null;
         } catch (Exception exception) {
             System.out.println(exception + " has occurred in getCropProdHarvCropSales().");
+            return null;
+        }
+    }
+    
+    public SalesDTO getSalesRecordForId(String id) {
+        SalesDAO salesdao = new SalesDAO(utx, emf);
+        SalesDTO record = new SalesDTO();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            Sales salesrecord = salesdao.getSalesForId(Integer.parseInt(id));
+
+            record.setSalesId(salesrecord.getId().toString());
+            record.setCropId(salesrecord.getCropid().toString());
+            record.setCropName(getCropForId(salesrecord.getCropid().toString()).getCropName());
+            record.setProdId(salesrecord.getProductid().toString());
+            record.setHarvestId(salesrecord.getHarvestid().toString());
+            record.setHarvestName(getHarvestRecForId(salesrecord.getHarvestid().toString()).getHarvestName());
+            record.setSiteid(getHarvestRecForId(salesrecord.getHarvestid().toString()).getSiteid());
+            record.setSiteName(getHarvestRecForId(salesrecord.getHarvestid().toString()).getSiteName());
+            record.setProductname(getCropprodForCropProd(salesrecord.getCropid().toString(),
+                    salesrecord.getProductid().toString()).getProductName());
+            record.setProdunit(getCropprodForCropProd(salesrecord.getCropid().toString(),
+                    salesrecord.getProductid().toString()).getUnit());
+            record.setCurrentInventoryQty("");
+            record.setQuantitySold(String.format("%.2f", salesrecord.getQuantitysold()));
+            record.setPriceperUnit(String.format("%.2f", salesrecord.getPriceperunit()));
+            record.setBuyerId(salesrecord.toString());
+            record.setBuyerName(getBuyerNameForId(salesrecord.getBuyerid().toString()).getBuyerName());
+            mysqlDate = salesrecord.getDate();
+            if (mysqlDate == null) {
+                record.setSalesDate(null);
+            } else {
+                record.setSalesDate(formatter.format(mysqlDate));
+            }
+            return record;
+        } catch (NoResultException e) {
+            System.out.println("No sales record exists for this id");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getSalesRecordForId().");
+            return null;
+        }
+    }
+    
+    public List<SalesDTO> getAllSalesRecords() {
+        SalesDAO salesdao = new SalesDAO(utx, emf);
+        SalesDTO record = new SalesDTO();
+        List<SalesDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Sales> saleslist = salesdao.getAllSales();
+            for (int i = 0; i < saleslist.size(); i++) {
+                record.setSalesId(saleslist.get(i).getId().toString());
+                record.setCropId(saleslist.get(i).getCropid().toString());
+                record.setCropName(getCropForId(saleslist.get(i).getCropid().toString()).getCropName());
+                record.setProdId(saleslist.get(i).getProductid().toString());
+                record.setHarvestId(saleslist.get(i).getHarvestid().toString());
+                record.setHarvestName(getHarvestRecForId(saleslist.get(i).getHarvestid().toString()).getHarvestName());
+                record.setSiteid(getHarvestRecForId(saleslist.get(i).getHarvestid().toString()).getSiteid());
+                record.setSiteName(getHarvestRecForId(saleslist.get(i).getHarvestid().toString()).getSiteName());
+                record.setProductname(getCropprodForCropProd(saleslist.get(i).getCropid().toString(), 
+                        saleslist.get(i).getProductid().toString()).getProductName());
+                record.setProdunit(getCropprodForCropProd(saleslist.get(i).getCropid().toString(), 
+                        saleslist.get(i).getProductid().toString()).getUnit());
+                record.setCurrentInventoryQty("");
+                record.setQuantitySold(String.format("%.2f", saleslist.get(i).getQuantitysold()));
+                record.setPriceperUnit(String.format("%.2f", saleslist.get(i).getPriceperunit()));
+                record.setBuyerId(saleslist.get(i).toString());
+                record.setBuyerName(getBuyerNameForId(saleslist.get(i).getBuyerid().toString()).getBuyerName());
+                mysqlDate = saleslist.get(i).getDate();
+                if (mysqlDate == null) {
+                    record.setSalesDate(null);
+                } else {
+                    record.setSalesDate(formatter.format(mysqlDate));
+                }
+                recordList.add(record);
+                record = new SalesDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No sales records are added");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getAllSalesRecords().");
             return null;
         }
     }

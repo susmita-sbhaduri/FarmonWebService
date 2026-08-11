@@ -28,6 +28,19 @@ public class SalesDAO extends SalesJpaController{
         return query.getSingleResult();
     }
     
+    public List<Sales> getAllSales() {
+        EntityManager em = getEntityManager();
+        TypedQuery<Sales> query = em.createNamedQuery("Sales.getAllSales", Sales.class);        
+        return query.getResultList();
+    }
+    
+    public Sales getSalesForId(int id) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Sales> query = em.createNamedQuery("Sales.salesRecForId", Sales.class);
+        query.setParameter("id", id);        
+        return query.getSingleResult();
+    }
+    
     public Sales getLastSalesHarForCrop(int id) {
         EntityManager em = getEntityManager();
         TypedQuery<Sales> query = em.createNamedQuery("Sales.lastSalesHarForCrop", Sales.class);

@@ -345,6 +345,12 @@
     <named-query name="Sales.getMaxSalesId">
         <query>SELECT MAX(s.id) FROM Sales s</query>
     </named-query>
+    <named-query name="Sales.getAllSales">
+        <query>SELECT s FROM Sales s</query>
+    </named-query>
+    <named-query name="Sales.salesRecForId">
+        <query>SELECT s FROM Sales s WHERE s.id = :id</query>
+    </named-query>
     <named-query name="Sales.lastSalesHarForCrop">
         <query>SELECT s FROM Sales s WHERE s.cropid = :cropid ORDER BY s.date DESC, s.id DESC</query>
     </named-query>
