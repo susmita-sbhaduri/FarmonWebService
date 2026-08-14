@@ -67,7 +67,15 @@ public class SalesDAO extends SalesJpaController{
         return listofsales;
     }
     
-   
+    public List<Sales> getSalesForHarvstDtrange(int harvestid, Date sdate, Date edate) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Sales> query = em.createNamedQuery("Sales.salesForHrvstDtrnge", Sales.class);
+        query.setParameter("harvestid", harvestid);
+        query.setParameter("startdate", sdate);
+        query.setParameter("enddate", edate);
+        List<Sales> listofsales = query.getResultList();
+        return listofsales;
+    } 
     
     public Object[] getSalesSumCropProdHar(int cropid, int prodid, int harvestid, 
             Date startdate, Date enddate) {

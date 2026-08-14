@@ -360,6 +360,12 @@
     <named-query name="Sales.listNonzeroSalesForCrop">
         <query>SELECT s FROM Sales s WHERE s.cropid = :cropid AND s.quantitysold &gt; 0</query>
     </named-query>
+    <named-query name="Sales.salesForHrvstDtrnge">
+        <query>SELECT s FROM Sales s WHERE s.harvestid = :harvestid 
+            AND s.quantitysold &gt; 0
+            AND s.date &gt;= :startdate AND s.date &lt;= :enddate
+        </query>
+    </named-query>
     <named-query name="Sales.salesSumCropProdHar">
         <query>SELECT sum(s.quantitysold), sum(s.quantitysold * s.priceperunit) 
             FROM Sales s 

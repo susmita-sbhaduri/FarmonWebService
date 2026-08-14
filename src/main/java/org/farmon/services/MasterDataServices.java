@@ -3600,6 +3600,54 @@ public class MasterDataServices {
         }
     }
     
+    public List<SalesDTO> getSalesForHarvestDates(String harvestid, Date sdate, Date edate) {
+        SalesDAO salesdao = new SalesDAO(utx, emf);
+        SalesDTO record = new SalesDTO();
+        List<SalesDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Sales> saleslist = salesdao.getSalesForHarvstDtrange(
+                    Integer.parseInt(harvestid), sdate, edate);
+            for (int i = 0; i < saleslist.size(); i++) {
+                record.setSalesId(saleslist.get(i).getId().toString());
+                record.setCropId(saleslist.get(i).getCropid().toString());
+                record.setProdId(saleslist.get(i).getProductid().toString());
+                record.setHarvestId(saleslist.get(i).getHarvestid().toString());
+                record.setProductname(getCropprodForCropProd(saleslist.get(i).getCropid().toString(), 
+                        saleslist.get(i).getProductid().toString()).getProductName());
+                record.setProdunit(getCropprodForCropProd(saleslist.get(i).getCropid().toString(), 
+                        saleslist.get(i).getProductid().toString()).getUnit());
+                record.setCurrentInventoryQty("");
+                record.setQuantitySold(String.format("%.2f", saleslist.get(i).getQuantitysold()));
+                record.setPriceperUnit(String.format("%.2f", saleslist.get(i).getPriceperunit()));
+                record.setBuyerId(saleslist.get(i).toString());
+                record.setBuyerName("");
+                mysqlDate = saleslist.get(i).getDate();
+                if (mysqlDate == null) {
+                    record.setSalesDate(null);
+                } else {
+                    record.setSalesDate(formatter.format(mysqlDate));
+                }
+                String labourCategory = "SALE";
+                record.setTotalSales(getExpenseRefCat(saleslist.get(i).getId().toString(),
+                        labourCategory).getExpenditure());
+                record.setExpenseComments(getExpenseRefCat(saleslist.get(i).getId().toString(),
+                        labourCategory).getCommString());
+                recordList.add(record);
+                record = new SalesDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No sales for this harvest are there.");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getAllSalesForHarvest().");
+            return null;
+        }
+    }
+    
     public int getMaxSalesId() {
         SalesDAO salesdao = new SalesDAO(utx, emf);
         try {
