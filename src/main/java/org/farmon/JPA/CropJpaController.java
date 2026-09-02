@@ -48,7 +48,7 @@ public class CropJpaController implements Serializable {
             } catch (Exception re) {
                 throw new RollbackFailureException("An error occurred attempting to roll back the transaction.", re);
             }
-            if (findCrop(crop.getCropid()) != null) {
+            if (findCrop(crop.getId()) != null) {
                 throw new PreexistingEntityException("Crop " + crop + " already exists.", ex);
             }
             throw ex;
@@ -74,7 +74,7 @@ public class CropJpaController implements Serializable {
             }
             String msg = ex.getLocalizedMessage();
             if (msg == null || msg.length() == 0) {
-                Integer id = crop.getCropid();
+                Integer id = crop.getId();
                 if (findCrop(id) == null) {
                     throw new NonexistentEntityException("The crop with id " + id + " no longer exists.");
                 }
@@ -95,7 +95,7 @@ public class CropJpaController implements Serializable {
             Crop crop;
             try {
                 crop = em.getReference(Crop.class, id);
-                crop.getCropid();
+                crop.getId();
             } catch (EntityNotFoundException enfe) {
                 throw new NonexistentEntityException("The crop with id " + id + " no longer exists.", enfe);
             }

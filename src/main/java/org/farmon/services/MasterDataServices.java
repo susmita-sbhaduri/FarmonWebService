@@ -3129,15 +3129,15 @@ public class MasterDataServices {
         }
     }
 
-    public int getMaxCropId() {
+    public int getMaxIdCrop() {
         CropDAO cropdao = new CropDAO(utx, emf);
         try {
-            return cropdao.getMaxCropId();
+            return cropdao.getMaxIdCrop();
         } catch (NoResultException e) {
             System.out.println("No records in Crop table");
             return 0;
         } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getMaxCropId().");
+            System.out.println(exception + " has occurred in getMaxIdCrop().");
             return 0;
         }
     }

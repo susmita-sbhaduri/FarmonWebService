@@ -65,9 +65,9 @@ public class CropDAO extends CropJpaController{
         return cropsperpk;
     }
     
-    public int getMaxCropId() {
+    public int getMaxIdCrop() {
         EntityManager em = getEntityManager();
-        TypedQuery<Integer> query = em.createNamedQuery("Crop.getMaxCropId", Integer.class);        
+        TypedQuery<Integer> query = em.createNamedQuery("Crop.getMaxIdCrop", Integer.class);        
         return query.getSingleResult();
     }
     

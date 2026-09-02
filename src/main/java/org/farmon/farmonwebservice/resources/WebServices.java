@@ -2759,7 +2759,7 @@ public class WebServices {
         }
     }
     
-    @Path("maxCropId")
+    @Path("maxIdCrop")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
@@ -2775,7 +2775,7 @@ public class WebServices {
             farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");         
         }
         MasterDataServices masterDataService = new MasterDataServices();
-        String maxcropid = String.valueOf(masterDataService.getMaxCropId());
+        String maxcropid = String.valueOf(masterDataService.getMaxIdCrop());
         CropDTO cropdto = new CropDTO();
         cropdto.setCropId(maxcropid);
         farmondto.setCroprec(cropdto);

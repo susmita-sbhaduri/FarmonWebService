@@ -29,8 +29,10 @@ import java.util.Date;
 @XmlRootElement
 @NamedQueries({
     @NamedQuery(name = "Crop.findAll", query = "SELECT c FROM Crop c"),
+    @NamedQuery(name = "Crop.findById", query = "SELECT c FROM Crop c WHERE c.id = :id"),
     @NamedQuery(name = "Crop.findByCropid", query = "SELECT c FROM Crop c WHERE c.cropid = :cropid"),
     @NamedQuery(name = "Crop.findByCropname", query = "SELECT c FROM Crop c WHERE c.cropname = :cropname"),
+    @NamedQuery(name = "Crop.findByHarvestid", query = "SELECT c FROM Crop c WHERE c.harvestid = :harvestid"),
     @NamedQuery(name = "Crop.findByTotalstock", query = "SELECT c FROM Crop c WHERE c.totalstock = :totalstock"),
     @NamedQuery(name = "Crop.findByStartdate", query = "SELECT c FROM Crop c WHERE c.startdate = :startdate"),
     @NamedQuery(name = "Crop.findByEnddate", query = "SELECT c FROM Crop c WHERE c.enddate = :enddate")})
@@ -40,11 +42,15 @@ public class Crop implements Serializable {
     @Id
     @Basic(optional = false)
     @NotNull
+    @Column(name = "id")
+    private Integer id;
     @Column(name = "cropid")
     private Integer cropid;
     @Size(max = 100)
     @Column(name = "cropname")
     private String cropname;
+    @Column(name = "harvestid")
+    private Integer harvestid;
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
     @Column(name = "totalstock")
     private BigDecimal totalstock;
@@ -58,8 +64,16 @@ public class Crop implements Serializable {
     public Crop() {
     }
 
-    public Crop(Integer cropid) {
-        this.cropid = cropid;
+    public Crop(Integer id) {
+        this.id = id;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public Integer getCropid() {
@@ -76,6 +90,14 @@ public class Crop implements Serializable {
 
     public void setCropname(String cropname) {
         this.cropname = cropname;
+    }
+
+    public Integer getHarvestid() {
+        return harvestid;
+    }
+
+    public void setHarvestid(Integer harvestid) {
+        this.harvestid = harvestid;
     }
 
     public BigDecimal getTotalstock() {
@@ -105,7 +127,7 @@ public class Crop implements Serializable {
     @Override
     public int hashCode() {
         int hash = 0;
-        hash += (cropid != null ? cropid.hashCode() : 0);
+        hash += (id != null ? id.hashCode() : 0);
         return hash;
     }
 
@@ -116,7 +138,7 @@ public class Crop implements Serializable {
             return false;
         }
         Crop other = (Crop) object;
-        if ((this.cropid == null && other.cropid != null) || (this.cropid != null && !this.cropid.equals(other.cropid))) {
+        if ((this.id == null && other.id != null) || (this.id != null && !this.id.equals(other.id))) {
             return false;
         }
         return true;
@@ -124,7 +146,7 @@ public class Crop implements Serializable {
 
     @Override
     public String toString() {
-        return "org.farmon.entities.Crop[ cropid=" + cropid + " ]";
+        return "org.farmon.entities.Crop[ id=" + id + " ]";
     }
     
 }
