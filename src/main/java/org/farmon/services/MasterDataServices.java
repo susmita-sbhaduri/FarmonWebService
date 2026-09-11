@@ -2635,11 +2635,11 @@ public class MasterDataServices {
             Crop croprec = cropdao.getCropForId(Integer.parseInt(cropid));
             record.setCropId(croprec.getCropid().toString());
             record.setCropName(croprec.getCropname());
-            if (croprec.getTotalstock() == null) {
-                record.setTotalStock(null);
-            } else {
-                record.setTotalStock(String.format("%.2f", croprec.getTotalstock()));
-            }
+//            if (croprec.getTotalstock() == null) {
+//                record.setTotalStock(null);
+//            } else {
+//                record.setTotalStock(String.format("%.2f", croprec.getTotalstock()));
+//            }
             mysqlDate = croprec.getStartdate();
             if (mysqlDate == null) {
                 record.setStartDate(null);
@@ -2671,25 +2671,27 @@ public class MasterDataServices {
         String pattern = "yyyy-MM-dd";
         SimpleDateFormat formatter = new SimpleDateFormat(pattern);
         try {
-            List<Crop> croplist = cropdao.getCropListAll();
+            List<Object[]> croplist = cropdao.getCropListAll();
             for (int i = 0; i < croplist.size(); i++) {
-                record.setCropId(croplist.get(i).getCropid().toString());
-                record.setCropName(croplist.get(i).getCropname());
-                if (croplist.get(i).getTotalstock() == null) {
-                    record.setTotalStock(null);
-                } else {
-                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
-                }
-                mysqlDate = croplist.get(i).getStartdate();
-                if (mysqlDate == null) {
-                    record.setStartDate(null);
-                } else {
-                    record.setStartDate(formatter.format(mysqlDate));
-                }
-                mysqlDate = croplist.get(i).getEnddate();
-                if (mysqlDate == null) {
+                record.setCropId(String.valueOf(croplist.get(i)[0]));
+                record.setCropName(String.valueOf(croplist.get(i)[1]));
+                
+//                if (croplist.get(i).getTotalstock() == null) {
+//                    record.setTotalStock(null);
+//                } else {
+//                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+//                }
+//                mysqlDate = croplist.get(i).getStartdate();
+//                if (mysqlDate == null) {
+//                    record.setStartDate(null);
+//                } else {
+//                    record.setStartDate(formatter.format(mysqlDate));
+//                }
+//                mysqlDate = croplist.get(i)[2];
+                if (croplist.get(i)[2] == null) {
                     record.setEndDate(null);
                 } else {
+                    mysqlDate = (Date) croplist.get(i)[2];
                     record.setEndDate(formatter.format(mysqlDate));
                 }
 
@@ -2710,31 +2712,32 @@ public class MasterDataServices {
         CropDAO cropdao = new CropDAO(utx, emf);
         CropDTO record = new CropDTO();
         List<CropDTO> recordList = new ArrayList<>();
-        Date mysqlDate;
-        String pattern = "yyyy-MM-dd";
-        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+//        Date mysqlDate;
+//        String pattern = "yyyy-MM-dd";
+//        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
         try {
-            List<Crop> croplist = cropdao.getActiveCropList();
+            List<Object[]> croplist = cropdao.getActiveCropList();
             for (int i = 0; i < croplist.size(); i++) {
-                record.setCropId(croplist.get(i).getCropid().toString());
-                record.setCropName(croplist.get(i).getCropname());
-                if (croplist.get(i).getTotalstock() == null) {
-                    record.setTotalStock(null);
-                } else {
-                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
-                }
-                mysqlDate = croplist.get(i).getStartdate();
-                if (mysqlDate == null) {
-                    record.setStartDate(null);
-                } else {
-                    record.setStartDate(formatter.format(mysqlDate));
-                }
-                mysqlDate = croplist.get(i).getEnddate();
-                if (mysqlDate == null) {
-                    record.setEndDate(null);
-                } else {
-                    record.setEndDate(formatter.format(mysqlDate));
-                }
+                record.setCropId(String.valueOf(croplist.get(i)[0]));
+                record.setCropName(String.valueOf(croplist.get(i)[1]));
+                
+//                if (croplist.get(i).getTotalstock() == null) {
+//                    record.setTotalStock(null);
+//                } else {
+//                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+//                }
+//                mysqlDate = croplist.get(i).getStartdate();
+//                if (mysqlDate == null) {
+//                    record.setStartDate(null);
+//                } else {
+//                    record.setStartDate(formatter.format(mysqlDate));
+//                }
+//                mysqlDate = croplist.get(i).getEnddate();
+//                if (mysqlDate == null) {
+//                    record.setEndDate(null);
+//                } else {
+//                    record.setEndDate(formatter.format(mysqlDate));
+//                }
 
                 recordList.add(record);
                 record = new CropDTO();
@@ -3141,6 +3144,19 @@ public class MasterDataServices {
             return 0;
         }
     }
+    
+    public int getMaxCropId() {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        try {
+            return cropdao.getMaxCropId();
+        } catch (NoResultException e) {
+            System.out.println("No records in Crop table");
+            return 0;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getMaxCropId().");
+            return 0;
+        }
+    }
 
     public int addCropRecord(CropDTO croprec) {
         CropDAO cropdao = new CropDAO(utx, emf);
@@ -3149,8 +3165,10 @@ public class MasterDataServices {
         SimpleDateFormat formatter = new SimpleDateFormat(pattern);
         try {
             Crop rec = new Crop();
+            rec.setId(Integer.valueOf(croprec.getId()));
             rec.setCropid(Integer.valueOf(croprec.getCropId()));
             rec.setCropname(croprec.getCropName());
+            rec.setHarvestid(Integer.valueOf(croprec.getHarvestid()));
             rec.setTotalstock(BigDecimal.valueOf(Double.parseDouble(croprec.getTotalStock())));
             mysqlDate = formatter.parse(croprec.getStartDate());
             rec.setStartdate(mysqlDate);
@@ -3171,14 +3189,33 @@ public class MasterDataServices {
         CropDAO cropdao = new CropDAO(utx, emf);
         try {
             Crop rec = new Crop();
-            rec.setCropid(Integer.valueOf(croprec.getCropId()));
-            cropdao.destroy(rec.getCropid());
+            rec.setCropid(Integer.valueOf(croprec.getId()));
+            cropdao.destroy(rec.getId());
             return SUCCESS;
         } catch (NonexistentEntityException e) {
             System.out.println("This crop record does not exist");
             return DB_NON_EXISTING;
         } catch (Exception exception) {
             System.out.println(exception + " delCropRecord.");
+            return DB_SEVERE;
+        }
+    }
+    
+    public int delCropForCropid(CropDTO croprec) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        try {
+            int rowsDeleted = cropdao.deleteCropByCropId(
+                    Integer.parseInt(croprec.getCropId()));
+
+            if (rowsDeleted > 0) {
+                return SUCCESS;
+            } else {
+                return DB_NON_EXISTING;
+            }
+
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in "
+                    + "delCropForCropid(CropDTO croprec).");
             return DB_SEVERE;
         }
     }

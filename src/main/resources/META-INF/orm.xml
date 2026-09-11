@@ -45,13 +45,19 @@
         <query>SELECT c FROM Crop c WHERE c.cropid = :cropid</query>
     </named-query>
     <named-query name="Crop.listAll">
-        <query>SELECT c FROM Crop c</query>
+        <query>SELECT DISTINCT c.cropid, c.cropname, c.enddate FROM Crop c</query>
     </named-query>  
     <named-query name="Crop.listActiveCrops">
-        <query>SELECT c FROM Crop c WHERE c.enddate IS NULL</query>
+        <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c WHERE c.enddate IS NULL</query>
     </named-query> 
     <named-query name="Crop.getMaxIdCrop">
         <query>SELECT MAX(c.id) FROM Crop c</query>
+    </named-query>
+    <named-query name="Crop.getMaxCropId">
+        <query>SELECT MAX(c.cropid) FROM Crop c</query>
+    </named-query>
+    <named-query name="Crop.deleteCropByCropId">
+        <query>DELETE FROM Crop c WHERE c.cropid = :cropid</query>
     </named-query>
     <named-query name="Cropproduct.getMaxCropprodId">
         <query>SELECT MAX(c.id) FROM Cropproduct c</query>
