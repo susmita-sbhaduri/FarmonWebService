@@ -30,7 +30,7 @@ import java.util.Date;
 @NamedQueries({
     @NamedQuery(name = "Crop.findAll", query = "SELECT c FROM Crop c"),
     @NamedQuery(name = "Crop.findById", query = "SELECT c FROM Crop c WHERE c.id = :id"),
-    @NamedQuery(name = "Crop.findByCropid", query = "SELECT c FROM Crop c WHERE c.cropid = :cropid"),
+    @NamedQuery(name = "Crop.findByCropid", query = "SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock"),
     @NamedQuery(name = "Crop.findByCropname", query = "SELECT c FROM Crop c WHERE c.cropname = :cropname"),
     @NamedQuery(name = "Crop.findByHarvestid", query = "SELECT c FROM Crop c WHERE c.harvestid = :harvestid"),
     @NamedQuery(name = "Crop.findByTotalstock", query = "SELECT c FROM Crop c WHERE c.totalstock = :totalstock"),

@@ -80,14 +80,26 @@ public class CropDAO extends CropJpaController{
 //        return listofcrop;
 //    }
     
+    public List<Crop> getCroplistForCropId(int id) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.cropForId", Crop.class); 
+        query.setParameter("cropid", id);                   
+        return query.getResultList();
+    }
+    
+    public List<Crop> getCropCountForCropId(int id) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.cropCountForCrop", Crop.class); 
+        query.setParameter("cropid", id);                   
+        return query.getResultList();
+    }
+    
     public Crop getCropForId(int id) {
         EntityManager em = getEntityManager();
         TypedQuery<Crop> query = em.createNamedQuery("Crop.cropForId", Crop.class); 
         query.setParameter("cropid", id);
         query.setMaxResults(1);            
         return query.getSingleResult();
-//        Crop cropsperpk = query.getSingleResult();
-//        return cropsperpk;
     }
     
     public int getMaxIdCrop() {

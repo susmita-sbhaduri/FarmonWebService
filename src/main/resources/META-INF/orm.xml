@@ -44,8 +44,11 @@
     <named-query name="Crop.cropForId">
         <query>SELECT c FROM Crop c WHERE c.cropid = :cropid</query>
     </named-query>
+    <named-query name="Crop.cropCountForCrop">
+        <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock &gt; 0</query>
+    </named-query>
     <named-query name="Crop.listAll">
-        <query>SELECT DISTINCT c.cropid, c.cropname, c.enddate FROM Crop c</query>
+        <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c</query>
     </named-query>  
     <named-query name="Crop.listActiveCrops">
         <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c WHERE c.enddate IS NULL</query>

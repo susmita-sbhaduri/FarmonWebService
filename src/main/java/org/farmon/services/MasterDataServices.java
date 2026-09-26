@@ -2667,9 +2667,9 @@ public class MasterDataServices {
         CropDAO cropdao = new CropDAO(utx, emf);
         CropDTO record = new CropDTO();
         List<CropDTO> recordList = new ArrayList<>();
-        Date mysqlDate;
-        String pattern = "yyyy-MM-dd";
-        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+//        Date mysqlDate;
+//        String pattern = "yyyy-MM-dd";
+//        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
         try {
             List<Object[]> croplist = cropdao.getCropListAll();
             for (int i = 0; i < croplist.size(); i++) {
@@ -2688,12 +2688,12 @@ public class MasterDataServices {
 //                    record.setStartDate(formatter.format(mysqlDate));
 //                }
 //                mysqlDate = croplist.get(i)[2];
-                if (croplist.get(i)[2] == null) {
-                    record.setEndDate(null);
-                } else {
-                    mysqlDate = (Date) croplist.get(i)[2];
-                    record.setEndDate(formatter.format(mysqlDate));
-                }
+//                if (croplist.get(i)[2] == null) {
+//                    record.setEndDate(null);
+//                } else {
+//                    mysqlDate = (Date) croplist.get(i)[2];
+//                    record.setEndDate(formatter.format(mysqlDate));
+//                }
 
                 recordList.add(record);
                 record = new CropDTO();
@@ -2704,6 +2704,84 @@ public class MasterDataServices {
             return null;
         } catch (Exception exception) {
             System.out.println(exception + " has occurred in getCropList().");
+            return null;
+        }
+    }
+    
+    public List<CropDTO> getCropListForCropid(String cropid) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        List<CropDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Crop> croplist = cropdao.getCroplistForCropId(Integer.parseInt(cropid));
+            for (int i = 0; i < croplist.size(); i++) {
+                record.setId(String.valueOf(croplist.get(i).getId()));
+                record.setCropId(String.valueOf(croplist.get(i).getCropid()));
+                record.setCropName(croplist.get(i).getCropname());
+                record.setHarvestid(String.valueOf(croplist.get(i).getHarvestid()));
+                if (croplist.get(i).getTotalstock() == null) {
+                    record.setTotalStock(null);
+                } else {
+                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+                }
+                mysqlDate = croplist.get(i).getStartdate();
+                if (mysqlDate == null) {
+                    record.setStartDate(null);
+                } else {
+                    record.setStartDate(formatter.format(mysqlDate));
+                }
+
+                recordList.add(record);
+                record = new CropDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Crops are there for this cropid");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getCropListForCropid().");
+            return null;
+        }
+    }
+    
+    public List<CropDTO> getCropCountForCropid(String cropid) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        List<CropDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Crop> croplist = cropdao.getCroplistForCropId(Integer.parseInt(cropid));
+            for (int i = 0; i < croplist.size(); i++) {
+                record.setId(String.valueOf(croplist.get(i).getId()));
+                record.setCropId(String.valueOf(croplist.get(i).getCropid()));
+                record.setCropName(croplist.get(i).getCropname());
+                record.setHarvestid(String.valueOf(croplist.get(i).getHarvestid()));
+                if (croplist.get(i).getTotalstock() == null) {
+                    record.setTotalStock(null);
+                } else {
+                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+                }
+                mysqlDate = croplist.get(i).getStartdate();
+                if (mysqlDate == null) {
+                    record.setStartDate(null);
+                } else {
+                    record.setStartDate(formatter.format(mysqlDate));
+                }
+
+                recordList.add(record);
+                record = new CropDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Crops are there for this cropid");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getCropListForCropid().");
             return null;
         }
     }
