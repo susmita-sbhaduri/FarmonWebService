@@ -2646,12 +2646,12 @@ public class MasterDataServices {
             } else {
                 record.setStartDate(formatter.format(mysqlDate));
             }
-            mysqlDate = croprec.getEnddate();
-            if (mysqlDate == null) {
-                record.setEndDate(null);
-            } else {
-                record.setEndDate(formatter.format(mysqlDate));
-            }
+//            mysqlDate = croprec.getEnddate();
+//            if (mysqlDate == null) {
+//                record.setEndDate(null);
+//            } else {
+//                record.setEndDate(formatter.format(mysqlDate));
+//            }
 
             return record;
         } catch (NoResultException e) {
@@ -2747,7 +2747,7 @@ public class MasterDataServices {
         }
     }
     
-    public List<CropDTO> getCropCountForCropid(String cropid) {
+    public List<CropDTO> getNonZHarlistForCropid(String cropid) {
         CropDAO cropdao = new CropDAO(utx, emf);
         CropDTO record = new CropDTO();
         List<CropDTO> recordList = new ArrayList<>();
@@ -2755,7 +2755,7 @@ public class MasterDataServices {
         String pattern = "yyyy-MM-dd";
         SimpleDateFormat formatter = new SimpleDateFormat(pattern);
         try {
-            List<Crop> croplist = cropdao.getCroplistForCropId(Integer.parseInt(cropid));
+            List<Crop> croplist = cropdao.getNonZCroplistForCropId(Integer.parseInt(cropid));
             for (int i = 0; i < croplist.size(); i++) {
                 record.setId(String.valueOf(croplist.get(i).getId()));
                 record.setCropId(String.valueOf(croplist.get(i).getCropid()));
@@ -2778,10 +2778,49 @@ public class MasterDataServices {
             }
             return recordList;
         } catch (NoResultException e) {
-            System.out.println("No Crops are there for this cropid");
+            System.out.println("No Crops with count> 0 are there for this cropid");
             return null;
         } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getCropListForCropid().");
+            System.out.println(exception + " has occurred in getNonZHarlistForCropid().");
+            return null;
+        }
+    }
+    
+    public List<CropDTO> getZeroHarlistForCropid(String cropid) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        List<CropDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Crop> croplist = cropdao.getZeroCroplistForCropId(Integer.parseInt(cropid));
+            for (int i = 0; i < croplist.size(); i++) {
+                record.setId(String.valueOf(croplist.get(i).getId()));
+                record.setCropId(String.valueOf(croplist.get(i).getCropid()));
+                record.setCropName(croplist.get(i).getCropname());
+                record.setHarvestid(String.valueOf(croplist.get(i).getHarvestid()));
+                if (croplist.get(i).getTotalstock() == null) {
+                    record.setTotalStock(null);
+                } else {
+                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+                }
+                mysqlDate = croplist.get(i).getStartdate();
+                if (mysqlDate == null) {
+                    record.setStartDate(null);
+                } else {
+                    record.setStartDate(formatter.format(mysqlDate));
+                }
+
+                recordList.add(record);
+                record = new CropDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Crops with count= 0 are there for this cropid");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getZeroHarlistForCropid().");
             return null;
         }
     }
@@ -2829,7 +2868,9 @@ public class MasterDataServices {
             return null;
         }
     }
-
+    
+    
+    
     public List<CropProductDTO> getNonzeroCropprodForCrop(String cropid) {
         CropprodDAO cropproddao = new CropprodDAO(utx, emf);
         CropProductDTO record = new CropProductDTO();
@@ -3250,7 +3291,7 @@ public class MasterDataServices {
             rec.setTotalstock(BigDecimal.valueOf(Double.parseDouble(croprec.getTotalStock())));
             mysqlDate = formatter.parse(croprec.getStartDate());
             rec.setStartdate(mysqlDate);
-            rec.setEnddate(null);
+//            rec.setEnddate(null);
 
             cropdao.create(rec);
             return SUCCESS;
@@ -3298,6 +3339,25 @@ public class MasterDataServices {
         }
     }
     
+    public int updCropForCropid(CropDTO croprec) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        try {
+            int rowsUpdated = cropdao.updateCropNameByCropId(
+                    Integer.parseInt(croprec.getCropId()), croprec.getCropName());
+
+            if (rowsUpdated > 0) {
+                return SUCCESS;
+            } else {
+                return DB_NON_EXISTING;
+            }
+
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in "
+                    + "updCropForCropid(CropDTO croprec).");
+            return DB_SEVERE;
+        }
+    }
+    
     public int editCropRecord(CropDTO croprec) {
         CropDAO cropdao = new CropDAO(utx, emf);
         Date mysqlDate;
@@ -3310,8 +3370,8 @@ public class MasterDataServices {
             rec.setTotalstock(BigDecimal.valueOf(Double.parseDouble(croprec.getTotalStock())));
             mysqlDate = formatter.parse(croprec.getStartDate());
             rec.setStartdate(mysqlDate);
-            mysqlDate = formatter.parse(croprec.getEndDate());
-            rec.setEnddate(mysqlDate);
+//            mysqlDate = formatter.parse(croprec.getEndDate());
+//            rec.setEnddate(mysqlDate);
 
             cropdao.edit(rec);
             return SUCCESS;
@@ -3438,6 +3498,19 @@ public class MasterDataServices {
             return 0;
         }
     }
+    
+    public int getMaxCropProdIdForCropid(String cropid) {
+        CropprodDAO cropproddao = new CropprodDAO(utx, emf);
+        try {
+            return cropproddao.getMaxProdidForCropid(Integer.parseInt(cropid));
+        } catch (NoResultException e) {
+            System.out.println("No records in Cropproduct table for the given cropid");
+            return 0;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getMaxCropProdIdForCropid().");
+            return 0;
+        }
+    }
 
     public int addCropproductRecord(CropProductDTO cropprodrec) {
         CropprodDAO cropproddao = new CropprodDAO(utx, emf);
@@ -3514,7 +3587,50 @@ public class MasterDataServices {
 
         } catch (Exception exception) {
             System.out.println(exception + " has occurred in "
-                    + "delCropProductForCropid(String resid).");
+                    + "delCropProductForCropid.");
+            return DB_SEVERE;
+        }
+    }
+    
+    public int delCropProdForCropidProdid(CropProductDTO cropprodrec) {
+        CropprodDAO cropproddao = new CropprodDAO(utx, emf);
+        try {
+            int rowsDeleted = cropproddao.delByCropIdProdId(
+                    Integer.parseInt(cropprodrec.getCropId()), 
+                    Integer.parseInt(cropprodrec.getProductId()));
+
+            if (rowsDeleted > 0) {
+                return SUCCESS;
+            } else {
+                return DB_NON_EXISTING;
+            }
+
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in "
+                    + "delCropProdForCropidProdid.");
+            return DB_SEVERE;
+        }
+    }
+    
+    public int updCropProdByCropidProdid(CropProductDTO cropprodrec) {
+        CropprodDAO cropproddao = new CropprodDAO(utx, emf);
+        try {
+            int rowsUpdated = cropproddao.updCroprodByCropIdProdId(
+                    Integer.parseInt(cropprodrec.getCropId()), 
+                    Integer.parseInt(cropprodrec.getProductId()),
+                    cropprodrec.getProductName(),
+                    cropprodrec.getUnit()
+                    );
+
+            if (rowsUpdated > 0) {
+                return SUCCESS;
+            } else {
+                return DB_NON_EXISTING;
+            }
+
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in "
+                    + "updCropProdByCropidProdid.");
             return DB_SEVERE;
         }
     }

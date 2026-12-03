@@ -22,22 +22,8 @@ public class CropDAO extends CropJpaController{
     
     public CropDAO(UserTransaction utx, EntityManagerFactory emf) {
         super(utx, emf);
+        this.myUtx = utx;
     }
-//    public List<String> listCropCat() {
-//        EntityManager em = getEntityManager();
-//        TypedQuery<String> query = em.createNamedQuery("Crop.listAllCropCat", String.class);
-//        List<String> listofcropcat = query.getResultList();
-//        return listofcropcat;
-//    }
-    
-//    public List<String> listCropName(String cropcategory) {
-//        EntityManager em = getEntityManager();
-//        TypedQuery<String> query = em.createNamedQuery("Crop.listNameByCat", String.class);
-//        query.setParameter("cropcategory", cropcategory);        
-//        List<String> listofcroppk = query.getResultList();
-//        return listofcroppk;
-//    }
-//    
     public List<Object[]> getCropListAll() {
         EntityManager em = getEntityManager();
         try {
@@ -72,14 +58,20 @@ public class CropDAO extends CropJpaController{
         }
     }
     
-//    public List<Crop> getCropsPerSite(int siteid) {
-//        EntityManager em = getEntityManager();
-//        TypedQuery<Crop> query = em.createNamedQuery("Crop.getCropsPerSite", Crop.class);   
-//        query.setParameter("siteid", siteid);
-//        List<Crop> listofcrop = query.getResultList();
-//        return listofcrop;
-//    }
+    public List<Crop> getNonZCroplistForCropId(int cropid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.lstForNonzCropid", Crop.class);
+        query.setParameter("cropid", cropid);
+        return query.getResultList();
+    }
     
+    public List<Crop> getZeroCroplistForCropId(int cropid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.lstForZeroCropid", Crop.class);
+        query.setParameter("cropid", cropid);
+        return query.getResultList();
+    }
+
     public List<Crop> getCroplistForCropId(int id) {
         EntityManager em = getEntityManager();
         TypedQuery<Crop> query = em.createNamedQuery("Crop.cropForId", Crop.class); 
@@ -87,12 +79,12 @@ public class CropDAO extends CropJpaController{
         return query.getResultList();
     }
     
-    public List<Crop> getCropCountForCropId(int id) {
-        EntityManager em = getEntityManager();
-        TypedQuery<Crop> query = em.createNamedQuery("Crop.cropCountForCrop", Crop.class); 
-        query.setParameter("cropid", id);                   
-        return query.getResultList();
-    }
+//    public List<Crop> getCropCountForCropId(int id) {
+//        EntityManager em = getEntityManager();
+//        TypedQuery<Crop> query = em.createNamedQuery("Crop.cropCountForCrop", Crop.class); 
+//        query.setParameter("cropid", id);                   
+//        return query.getResultList();
+//    }
     
     public Crop getCropForId(int id) {
         EntityManager em = getEntityManager();
@@ -132,5 +124,31 @@ public class CropDAO extends CropJpaController{
         }
         return rowsDeleted;               
     }
-    
+
+    public int updateCropNameByCropId(int cropId, String newCropName) throws Exception {
+        EntityManager em = null;
+        int rowsUpdated = 0;
+        try {
+            myUtx.begin();
+            em = getEntityManager();
+            Query query = em.createNamedQuery("Crop.updateCropNameByCropId");
+            query.setParameter("cropname", newCropName);
+            query.setParameter("cropid", cropId);
+            rowsUpdated = query.executeUpdate();
+            myUtx.commit();
+
+            // Clear cached Crop entities so subsequent reads reflect the new cropname
+            em.getEntityManagerFactory().getCache().evict(Crop.class);
+        } catch (Exception ex) {
+            if (myUtx != null) {
+                myUtx.rollback();
+            }
+            throw ex;
+        } finally {
+            if (em != null) {
+                em.close();
+            }
+        }
+        return rowsUpdated;
+    }
 }

@@ -30,12 +30,11 @@ import java.util.Date;
 @NamedQueries({
     @NamedQuery(name = "Crop.findAll", query = "SELECT c FROM Crop c"),
     @NamedQuery(name = "Crop.findById", query = "SELECT c FROM Crop c WHERE c.id = :id"),
-    @NamedQuery(name = "Crop.findByCropid", query = "SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock"),
+    @NamedQuery(name = "Crop.findByCropid", query = "SELECT c FROM Crop c WHERE c.cropid = :cropid"),
     @NamedQuery(name = "Crop.findByCropname", query = "SELECT c FROM Crop c WHERE c.cropname = :cropname"),
     @NamedQuery(name = "Crop.findByHarvestid", query = "SELECT c FROM Crop c WHERE c.harvestid = :harvestid"),
     @NamedQuery(name = "Crop.findByTotalstock", query = "SELECT c FROM Crop c WHERE c.totalstock = :totalstock"),
-    @NamedQuery(name = "Crop.findByStartdate", query = "SELECT c FROM Crop c WHERE c.startdate = :startdate"),
-    @NamedQuery(name = "Crop.findByEnddate", query = "SELECT c FROM Crop c WHERE c.enddate = :enddate")})
+    @NamedQuery(name = "Crop.findByStartdate", query = "SELECT c FROM Crop c WHERE c.startdate = :startdate")})
 public class Crop implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -57,9 +56,6 @@ public class Crop implements Serializable {
     @Column(name = "startdate")
     @Temporal(TemporalType.DATE)
     private Date startdate;
-    @Column(name = "enddate")
-    @Temporal(TemporalType.DATE)
-    private Date enddate;
 
     public Crop() {
     }
@@ -114,14 +110,6 @@ public class Crop implements Serializable {
 
     public void setStartdate(Date startdate) {
         this.startdate = startdate;
-    }
-
-    public Date getEnddate() {
-        return enddate;
-    }
-
-    public void setEnddate(Date enddate) {
-        this.enddate = enddate;
     }
 
     @Override

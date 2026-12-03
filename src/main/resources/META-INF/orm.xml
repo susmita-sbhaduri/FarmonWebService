@@ -44,14 +44,17 @@
     <named-query name="Crop.cropForId">
         <query>SELECT c FROM Crop c WHERE c.cropid = :cropid</query>
     </named-query>
-    <named-query name="Crop.cropCountForCrop">
+    <named-query name="Crop.lstForNonzCropid">
         <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock &gt; 0</query>
+    </named-query>
+    <named-query name="Crop.lstForZeroCropid">
+        <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock = 0</query>
     </named-query>
     <named-query name="Crop.listAll">
         <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c</query>
     </named-query>  
     <named-query name="Crop.listActiveCrops">
-        <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c WHERE c.enddate IS NULL</query>
+        <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c WHERE c.totalstock &gt; 0</query>
     </named-query> 
     <named-query name="Crop.getMaxIdCrop">
         <query>SELECT MAX(c.id) FROM Crop c</query>
@@ -62,11 +65,17 @@
     <named-query name="Crop.deleteCropByCropId">
         <query>DELETE FROM Crop c WHERE c.cropid = :cropid</query>
     </named-query>
+    <named-query name="Crop.updateCropNameByCropId">
+        <query>UPDATE Crop c SET c.cropname = :cropname WHERE c.cropid = :cropid</query>
+    </named-query>
     <named-query name="Cropproduct.getMaxCropprodId">
         <query>SELECT MAX(c.id) FROM Cropproduct c</query>
     </named-query>
     <named-query name="Cropproduct.deleteByCropId">
         <query>DELETE FROM Cropproduct c WHERE c.cropid = :cropid</query>
+    </named-query>
+    <named-query name="Cropproduct.delByCropIdProdId">
+        <query>DELETE FROM Cropproduct c WHERE c.cropid = :cropid AND c.productid = :productid</query>
     </named-query>
     <named-query name="Cropproduct.listNonzeroProdForCrop">
         <query>SELECT c FROM Cropproduct c WHERE c.cropid =:cropid AND c.totalstock &gt; 0</query>
@@ -76,6 +85,14 @@
     </named-query>
     <named-query name="Cropproduct.cropprodForcropProd">
         <query>SELECT c FROM Cropproduct c WHERE c.cropid = :cropid AND c.productid = :productid</query>
+    </named-query>
+    <named-query name="Cropproduct.maxprodIdForcropId">
+        <query>SELECT MAX(c.productid) FROM Cropproduct c WHERE c.cropid = :cropid</query>
+    </named-query>
+    <named-query name="Cropproduct.updCroprodByCropIdProdId">
+        <query>UPDATE Cropproduct c SET c.productname = :productname, c.unit = :unit 
+            WHERE c.cropid = :cropid AND c.productid = :productid
+        </query>
     </named-query>
     <named-query name="Farmresource.listAll">
         <query>SELECT f FROM Farmresource f ORDER BY f.availableamount DESC</query>
