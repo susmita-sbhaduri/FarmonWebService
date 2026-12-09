@@ -2658,7 +2658,42 @@ public class MasterDataServices {
             System.out.println("No crop record is found for this cropid.");
             return null;
         } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getCropFerId.");
+            System.out.println(exception + " has occurred in getCropForId.");
+            return null;
+        }
+    }
+    
+    public CropDTO getFirstRecForCropForIdHar(String cropid, String harvestId) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            Crop croprec = cropdao.getFirstRecForCropForIdHar(Integer.parseInt(cropid),
+                   Integer.parseInt(harvestId));
+            record.setId(croprec.getId().toString());
+            record.setCropId(croprec.getCropid().toString());
+            record.setCropName(croprec.getCropname());
+            record.setHarvestid(harvestId);
+            mysqlDate = croprec.getStartdate();
+            if (mysqlDate == null) {
+                record.setStartDate(null);
+            } else {
+                record.setStartDate(formatter.format(mysqlDate));
+            }
+            if (croprec.getTotalstock() == null) {
+                record.setTotalStock(null);
+            } else {
+                record.setTotalStock(String.format("%.2f", croprec.getTotalstock()));
+            }
+
+            return record;
+        } catch (NoResultException e) {
+            System.out.println("No crop record is found for this cropid.");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getFirstRecForCropForId.");
             return null;
         }
     }
@@ -2786,6 +2821,45 @@ public class MasterDataServices {
         }
     }
     
+    public List<CropDTO> getNonZStockCropList() {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        List<CropDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Crop> croplist = cropdao.getAllNonZStockCrop();
+            for (int i = 0; i < croplist.size(); i++) {
+                record.setId(String.valueOf(croplist.get(i).getId()));
+                record.setCropId(String.valueOf(croplist.get(i).getCropid()));
+                record.setCropName(croplist.get(i).getCropname());
+                record.setHarvestid(String.valueOf(croplist.get(i).getHarvestid()));
+                if (croplist.get(i).getTotalstock() == null) {
+                    record.setTotalStock(null);
+                } else {
+                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+                }
+                mysqlDate = croplist.get(i).getStartdate();
+                if (mysqlDate == null) {
+                    record.setStartDate(null);
+                } else {
+                    record.setStartDate(formatter.format(mysqlDate));
+                }
+
+                recordList.add(record);
+                record = new CropDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Crops with count> 0 are there in Crop Table.");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getNonZStockCropList().");
+            return null;
+        }
+    }
+    
     public List<CropDTO> getZeroHarlistForCropid(String cropid) {
         CropDAO cropdao = new CropDAO(utx, emf);
         CropDTO record = new CropDTO();
@@ -2821,6 +2895,45 @@ public class MasterDataServices {
             return null;
         } catch (Exception exception) {
             System.out.println(exception + " has occurred in getZeroHarlistForCropid().");
+            return null;
+        }
+    }
+    
+    public List<CropDTO> getZeroStockCropList() {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        List<CropDTO> recordList = new ArrayList<>();
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            List<Crop> croplist = cropdao.getAllZeroStockCrop();
+            for (int i = 0; i < croplist.size(); i++) {
+                record.setId(String.valueOf(croplist.get(i).getId()));
+                record.setCropId(String.valueOf(croplist.get(i).getCropid()));
+                record.setCropName(croplist.get(i).getCropname());
+                record.setHarvestid(String.valueOf(croplist.get(i).getHarvestid()));
+                if (croplist.get(i).getTotalstock() == null) {
+                    record.setTotalStock(null);
+                } else {
+                    record.setTotalStock(String.format("%.2f", croplist.get(i).getTotalstock()));
+                }
+                mysqlDate = croplist.get(i).getStartdate();
+                if (mysqlDate == null) {
+                    record.setStartDate(null);
+                } else {
+                    record.setStartDate(formatter.format(mysqlDate));
+                }
+
+                recordList.add(record);
+                record = new CropDTO();
+            }
+            return recordList;
+        } catch (NoResultException e) {
+            System.out.println("No Crops with count= 0 are there in Crop Table.");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getZeroStockCropList().");
             return null;
         }
     }
@@ -3114,6 +3227,8 @@ public class MasterDataServices {
         }
     }
     
+    
+    
     public List<InventoryDTO> getSaleListCropProdHar(String cropid, String prodid, String harvestid) {
         InventoryDAO invdao = new InventoryDAO(utx, emf);
         InventoryDTO record = new InventoryDTO();
@@ -3186,26 +3301,26 @@ public class MasterDataServices {
         }
     }
     
-    public List<HarvestDTO> getDistinctHarvInv() {
-        InventoryDAO invdao = new InventoryDAO(utx, emf);
-        HarvestDTO record = new HarvestDTO();
-        List<HarvestDTO> recordList = new ArrayList<>();
-        try {
-            List<Integer> harvestlist = invdao.getDintictHarInv();
-            for (int i = 0; i < harvestlist.size(); i++) {
-                record = getHarvestRecForId(String.valueOf(harvestlist.get(i)));
-                recordList.add(record);
-                record = new HarvestDTO();
-            }
-            return recordList;
-        } catch (NoResultException e) {
-            System.out.println("No zero or non-zero Inventory record");
-            return null;
-        } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getDistinctHarvInv().");
-            return null;
-        }
-    }
+//    public List<HarvestDTO> getDistinctHarvInv() {
+//        InventoryDAO invdao = new InventoryDAO(utx, emf);
+//        HarvestDTO record = new HarvestDTO();
+//        List<HarvestDTO> recordList = new ArrayList<>();
+//        try {
+//            List<Integer> harvestlist = invdao.getDintictHarInv();
+//            for (int i = 0; i < harvestlist.size(); i++) {
+//                record = getHarvestRecForId(String.valueOf(harvestlist.get(i)));
+//                recordList.add(record);
+//                record = new HarvestDTO();
+//            }
+//            return recordList;
+//        } catch (NoResultException e) {
+//            System.out.println("No zero or non-zero Inventory record");
+//            return null;
+//        } catch (Exception exception) {
+//            System.out.println(exception + " has occurred in getDistinctHarvInv().");
+//            return null;
+//        }
+//    }
     
     public List<CropDTO> getCropForHarvInv(String harvestid) {
         InventoryDAO invdao = new InventoryDAO(utx, emf);

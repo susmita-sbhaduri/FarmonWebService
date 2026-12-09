@@ -2620,6 +2620,34 @@ public class WebServices {
         }
     }
     
+    @Path("cropHarRecFirst")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String getFirstCropHarRec(String termDTOJSON) throws NamingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        FarmonDTO farmondto;
+        try {
+            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+            farmondto = (FarmonDTO) DTO;
+        } catch (IOException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            farmondto = new FarmonDTO();
+            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");            
+        }
+        MasterDataServices masterDataService = new MasterDataServices();
+        CropDTO croprecord = masterDataService.getFirstRecForCropForIdHar(farmondto.getCroprec().getCropId(),
+                farmondto.getCroprec().getHarvestid());
+        farmondto.setCroprec(croprecord);
+        try {
+            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+            return responseTermDTOJSON;
+        } catch (JsonProcessingException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
     @Path("cropList")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -2706,6 +2734,34 @@ public class WebServices {
         }
     }
     
+    @Path("nonZStockLstCrop")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String getNonZStockCropList(String termDTOJSON) throws NamingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        FarmonDTO farmondto;
+        try {
+            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+            farmondto = (FarmonDTO) DTO;
+        } catch (IOException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            farmondto = new FarmonDTO();
+            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+//            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
+        }
+        MasterDataServices masterDataService = new MasterDataServices();
+        List<CropDTO> croplist = masterDataService.getNonZStockCropList();
+        farmondto.setCroplist(croplist);
+        try {
+            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+            return responseTermDTOJSON;
+        } catch (JsonProcessingException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
     @Path("zeroHarLstCrop")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -2725,6 +2781,34 @@ public class WebServices {
         MasterDataServices masterDataService = new MasterDataServices();
         List<CropDTO> croplist = masterDataService.getZeroHarlistForCropid(farmondto.getCroprec()
                 .getCropId());
+        farmondto.setCroplist(croplist);
+        try {
+            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+            return responseTermDTOJSON;
+        } catch (JsonProcessingException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
+    @Path("zeroStockLstCrop")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String getZeroStockCropList(String termDTOJSON) throws NamingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        FarmonDTO farmondto;
+        try {
+            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+            farmondto = (FarmonDTO) DTO;
+        } catch (IOException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            farmondto = new FarmonDTO();
+            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+//            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
+        }
+        MasterDataServices masterDataService = new MasterDataServices();
+        List<CropDTO> croplist = masterDataService.getZeroStockCropList();
         farmondto.setCroplist(croplist);
         try {
             String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
@@ -3402,32 +3486,32 @@ public class WebServices {
         }
     }
     
-    @Path("distinctHarInv")
-    @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public String getDistinctHarInv(String termDTOJSON) throws NamingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        FarmonDTO farmondto;
-        try {
-            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
-            farmondto = (FarmonDTO) DTO;
-        } catch (IOException ex) {
-            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
-            farmondto = new FarmonDTO();
-            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");           
-        }
-        MasterDataServices masterDataService = new MasterDataServices();
-        List<HarvestDTO> harvestlist = masterDataService.getDistinctHarvInv();
-        farmondto.setHarvestlist(harvestlist);
-        try {
-            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
-            return responseTermDTOJSON;
-        } catch (JsonProcessingException ex) {
-            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
-            return null;
-        }
-    }
+//    @Path("distinctHarInv")
+//    @POST
+//    @Consumes(MediaType.APPLICATION_JSON)
+//    @Produces(MediaType.APPLICATION_JSON)
+//    public String getDistinctHarInv(String termDTOJSON) throws NamingException {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        FarmonDTO farmondto;
+//        try {
+//            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+//            farmondto = (FarmonDTO) DTO;
+//        } catch (IOException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            farmondto = new FarmonDTO();
+//            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");           
+//        }
+//        MasterDataServices masterDataService = new MasterDataServices();
+//        List<HarvestDTO> harvestlist = masterDataService.getDistinctHarvInv();
+//        farmondto.setHarvestlist(harvestlist);
+//        try {
+//            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+//            return responseTermDTOJSON;
+//        } catch (JsonProcessingException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            return null;
+//        }
+//    }
     
     @Path("cropsForHarInv")
     @POST

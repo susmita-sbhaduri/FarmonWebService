@@ -65,10 +65,22 @@ public class CropDAO extends CropJpaController{
         return query.getResultList();
     }
     
+    public List<Crop> getAllNonZStockCrop() {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.listAllNon0Crops", Crop.class);
+        return query.getResultList();
+    }
+    
     public List<Crop> getZeroCroplistForCropId(int cropid) {
         EntityManager em = getEntityManager();
         TypedQuery<Crop> query = em.createNamedQuery("Crop.lstForZeroCropid", Crop.class);
         query.setParameter("cropid", cropid);
+        return query.getResultList();
+    }
+    
+    public List<Crop> getAllZeroStockCrop() {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.listAll0Crops", Crop.class);
         return query.getResultList();
     }
 
@@ -90,6 +102,15 @@ public class CropDAO extends CropJpaController{
         EntityManager em = getEntityManager();
         TypedQuery<Crop> query = em.createNamedQuery("Crop.cropForId", Crop.class); 
         query.setParameter("cropid", id);
+        query.setMaxResults(1);            
+        return query.getSingleResult();
+    }
+    
+    public Crop getFirstRecForCropForIdHar(int cropid, int harvestid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Crop> query = em.createNamedQuery("Crop.cropListForIdHarStartDt", Crop.class); 
+        query.setParameter("cropid", cropid);
+        query.setParameter("harvestid", harvestid);
         query.setMaxResults(1);            
         return query.getSingleResult();
     }
