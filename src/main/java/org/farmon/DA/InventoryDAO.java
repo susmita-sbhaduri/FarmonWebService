@@ -71,6 +71,14 @@ public class InventoryDAO extends InventoryJpaController {
         query.setParameter("harvestid", harvestid);
         return query.getResultList();
     }
+    
+    public List<Inventory> getInvForCropHar(int cropid, int harvestid) {
+        EntityManager em = getEntityManager();
+        TypedQuery<Inventory> query = em.createNamedQuery("Inventory.invForCropHar", Inventory.class);
+        query.setParameter("cropid", cropid);
+        query.setParameter("harvestid", harvestid);
+        return query.getResultList();
+    }
 
     public List<Inventory> getSaleForCropProdHar(int cropid, int prodid, int harvestid) {
         EntityManager em = getEntityManager();

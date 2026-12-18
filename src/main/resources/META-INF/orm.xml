@@ -48,7 +48,7 @@
         <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.harvestid = :harvestid ORDER BY c.startdate, c.id</query>
     </named-query>
     <named-query name="Crop.lstForNonzCropid">
-        <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock &gt; 0</query>
+        <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock &gt; 0 ORDER BY c.startdate, c.id</query>
     </named-query>
     <named-query name="Crop.lstForZeroCropid">
         <query>SELECT c FROM Crop c WHERE c.cropid = :cropid AND c.totalstock = 0</query>
@@ -303,7 +303,9 @@
     <named-query name="Inventory.getMaxInventoryId">
         <query>SELECT MAX(i.id) FROM Inventory i</query>
     </named-query>
-   
+    <named-query name="Inventory.invForCropHar">
+        <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.hasvestid = :harvestid</query>
+    </named-query>
     <named-query name="Inventory.invHarForCrop">
         <query>SELECT DISTINCT i.hasvestid FROM Inventory i WHERE i.cropid = :cropid</query>
     </named-query>
@@ -324,7 +326,7 @@
         <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.currentqty &lt; 0</query>
     </named-query>
     <named-query name="Inventory.lastInvForCropDt">
-        <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.lastupdatedate =:lastupdatedate ORDER BY i.lastupdatedate DESC, i.id DESC</query>
+        <query>SELECT i FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid =:harvestid AND i.lastupdatedate =:lastupdatedate AND i.currentqty &lt; 0 ORDER BY i.lastupdatedate DESC, i.id DESC</query>
     </named-query> 
     <named-query name="Inventory.totalCropProdHarPos">
         <query>SELECT SUM(i.currentqty) FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid= :harvestid AND i.currentqty &gt; 0</query>
@@ -336,9 +338,9 @@
         <query>SELECT COALESCE(SUM(i.currentqty), 0) FROM Inventory i WHERE i.cropid = :cropid AND i.productid =:prodid AND i.hasvestid= :harvestid AND i.lastupdatedate &lt;= :salesdate</query>
     </named-query>
     
-    <named-query name="Inventory.distinctHarInv">
+<!--    <named-query name="Inventory.distinctHarInv">
         <query>SELECT DISTINCT i.hasvestid FROM Inventory i</query>
-    </named-query>
+    </named-query>-->
     <named-query name="Inventory.cropIdForHar">
         <query>SELECT DISTINCT i.cropid FROM Inventory i WHERE i.hasvestid = :harvestid</query>
     </named-query>
