@@ -17,6 +17,8 @@ import java.util.Date;
 import java.util.List;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
+import org.farmon.DA.BatchdetailsDAO;
+import org.farmon.DA.BatchprogDAO;
 import org.farmon.DA.BuyerDAO;
 
 import org.farmon.DA.UserDAO;
@@ -27,7 +29,6 @@ import org.farmon.DA.ExpenseDAO;
 import org.farmon.DA.FarmresourceDAO;
 import org.farmon.DA.EmpLeaveDAO;
 import org.farmon.DA.EmpexpenseDAO;
-import org.farmon.DA.GrowthstageDAO;
 //import org.bhaduri.machh.DA.EmployeeDAO;
 //import org.bhaduri.machh.DA.ExpenseDAO;
 import org.farmon.DA.HarvestDAO;
@@ -91,18 +92,20 @@ import static org.farmon.farmondto.FarmonResponseCodes.DB_SEVERE;
 import static org.farmon.farmondto.FarmonResponseCodes.SUCCESS;
 import org.farmon.JPA.exceptions.NonexistentEntityException;
 import org.farmon.JPA.exceptions.PreexistingEntityException;
+import org.farmon.entities.Batchdetails;
+import org.farmon.entities.Batchprogress;
 import org.farmon.entities.Buyer;
 import org.farmon.entities.Cropproduct;
-import org.farmon.entities.Growthstage;
 import org.farmon.entities.Inventory;
 import org.farmon.entities.Productstage;
 import org.farmon.entities.Sales;
 
 import org.farmon.entities.Sensordata;
 import org.farmon.entities.Sensordetail;
+import org.farmon.farmondto.BatchDetailsDTO;
+import org.farmon.farmondto.BatchProgressDTO;
 import org.farmon.farmondto.BuyerDTO;
 import org.farmon.farmondto.CropProductDTO;
-import org.farmon.farmondto.GrowthStageDTO;
 import org.farmon.farmondto.InvDetails;
 import org.farmon.farmondto.InventoryDTO;
 import org.farmon.farmondto.ProductStageDTO;
@@ -2983,6 +2986,27 @@ public class MasterDataServices {
     }
     
     
+    public CropDTO getCropForHarvest(String harvestid) {
+        CropDAO cropdao = new CropDAO(utx, emf);
+        CropDTO record = new CropDTO();
+        
+        try {
+            Object[] croprec = cropdao.getCropForHarvest(Integer.parseInt(harvestid));
+            
+            if (croprec != null && croprec.length >= 2) {                
+                record.setCropId(croprec[0] != null ? croprec[0].toString() : null);
+                record.setCropName(croprec[1] != null ? croprec[1].toString() : null);
+            }
+            return record;
+        } catch (NoResultException e) {
+            System.out.println("No Crop present for this harvest");
+            return null;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getCropForHarvest().");
+            return null;
+        }
+    }
+    
     
     public List<CropProductDTO> getNonzeroCropprodForCrop(String cropid) {
         CropprodDAO cropproddao = new CropprodDAO(utx, emf);
@@ -4352,149 +4376,205 @@ public class MasterDataServices {
         }
     }
     
-    public List<GrowthStageDTO> getGrowthStagesForCropProd(String cropid, String prodid, 
-            String stageid) {
-        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
-        GrowthStageDTO record = new GrowthStageDTO();
-        List<GrowthStageDTO> recordList = new ArrayList<>();
-        Date mysqlDate;
-        String pattern = "yyyy-MM-dd";
-        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
-        try {
-            List<Growthstage> stagelist = stagedao.getGrowthStagesForCropProd(Integer.parseInt(cropid)
-            , Integer.parseInt(prodid), Integer.parseInt(stageid));
-            for (int i = 0; i < stagelist.size(); i++) {
-                record.setId(stagelist.get(i).getId().toString());
-                record.setHarvestId(stagelist.get(i).getHarvestid().toString());
-                record.setCropId(stagelist.get(i).getCropid().toString());
-                record.setCropName(getCropForId(stagelist.get(i).getCropid().toString())
-                        .getCropName());
-                record.setProductId(stagelist.get(i).getProductid().toString());
-                record.setProductName(getCropprodForCropProd(cropid, prodid).getProductName());
-                record.setCurrentStageId(stagelist.get(i).getCurrentstageid().toString());
-                record.setCurrentStageName(getStageForCropProdStgid(cropid, prodid,
-                        stagelist.get(i).getCurrentstageid().toString()).getProdStageName());
-                record.setLifeCycleId(stagelist.get(i).getLifecycleid().toString());
-                record.setProductCount(stagelist.get(i).getCount().toString());
-                mysqlDate = stagelist.get(i).getDate();
-                if (mysqlDate == null) {
-                    record.setUpdateDate(null);
-                } else {
-                    record.setUpdateDate(formatter.format(mysqlDate));
-                }
-                recordList.add(record);
-                record = new GrowthStageDTO();
-            }
-            return recordList;
-        } catch (NoResultException e) {
-            System.out.println("No stages for this crop, product and stage are added");
-            return null;
-        } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getGrowthStagesForCropProd().");
-            return null;
-        }
-    }
+//    public List<GrowthStageDTO> getGrowthStagesForCropProd(String cropid, String prodid, 
+//            String stageid) {
+//        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+//        GrowthStageDTO record = new GrowthStageDTO();
+//        List<GrowthStageDTO> recordList = new ArrayList<>();
+//        Date mysqlDate;
+//        String pattern = "yyyy-MM-dd";
+//        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+//        try {
+//            List<Growthstage> stagelist = stagedao.getGrowthStagesForCropProd(Integer.parseInt(cropid)
+//            , Integer.parseInt(prodid), Integer.parseInt(stageid));
+//            for (int i = 0; i < stagelist.size(); i++) {
+//                record.setId(stagelist.get(i).getId().toString());
+//                record.setHarvestId(stagelist.get(i).getHarvestid().toString());
+//                record.setCropId(stagelist.get(i).getCropid().toString());
+//                record.setCropName(getCropForId(stagelist.get(i).getCropid().toString())
+//                        .getCropName());
+//                record.setProductId(stagelist.get(i).getProductid().toString());
+//                record.setProductName(getCropprodForCropProd(cropid, prodid).getProductName());
+//                record.setCurrentStageId(stagelist.get(i).getCurrentstageid().toString());
+//                record.setCurrentStageName(getStageForCropProdStgid(cropid, prodid,
+//                        stagelist.get(i).getCurrentstageid().toString()).getProdStageName());
+//                record.setLifeCycleId(stagelist.get(i).getLifecycleid().toString());
+//                record.setProductCount(stagelist.get(i).getCount().toString());
+//                mysqlDate = stagelist.get(i).getDate();
+//                if (mysqlDate == null) {
+//                    record.setUpdateDate(null);
+//                } else {
+//                    record.setUpdateDate(formatter.format(mysqlDate));
+//                }
+//                recordList.add(record);
+//                record = new GrowthStageDTO();
+//            }
+//            return recordList;
+//        } catch (NoResultException e) {
+//            System.out.println("No stages for this crop, product and stage are added");
+//            return null;
+//        } catch (Exception exception) {
+//            System.out.println(exception + " has occurred in getGrowthStagesForCropProd().");
+//            return null;
+//        }
+//    }
+//    
     
-    public int getMaxGrowthStageId() {
-        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+    
+    public int getMaxBatchDtlsId() {
+        BatchdetailsDAO batchdao = new BatchdetailsDAO(utx, emf);
         try {
-            return stagedao.getMaxGrowthstageId();
+            return batchdao.getMaxBatchDtlsId();
         } catch (NoResultException e) {
-            System.out.println("No records in growthstage table");
+            System.out.println("No records in batchdetails table");
             return 0;
         } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getMaxGrowthStageId().");
+            System.out.println(exception + " has occurred in getMaxBatchDtlsId().");
             //            return DB_SEVERE;
             return 0;
         }
     }
     
-    public List<GrowthStageDTO> getGrowthStageLCIdList() {
-        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
-        List<GrowthStageDTO> recordList = new ArrayList<>();
-        GrowthStageDTO record = new GrowthStageDTO();
+    public int getMaxBatchId() {
+        BatchdetailsDAO batchdao = new BatchdetailsDAO(utx, emf);
         try {
-            List<Integer> LCIdList = stagedao.getGrowthStagesForLCId();
-            for (int i = 0; i < LCIdList.size(); i++) {
-                record.setLifeCycleId(String.valueOf(LCIdList.get(i)));
-                recordList.add(record);
-                record = new GrowthStageDTO();
-            }
-            return recordList;
+            return batchdao.getMaxBatchId();
         } catch (NoResultException e) {
-            System.out.println("No records in growthstage table");
-            return null;
+            System.out.println("No records in batchdetails table for getting maximum batchid");
+            return 0;
         } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getGrowthStageLCIdList().");
-            return null;
+            System.out.println(exception + " has occurred in getMaxBatchId().");
+            //            return DB_SEVERE;
+            return 0;
         }
     }
     
-    public GrowthStageDTO getLatestGrthStgRecForLC(String lcid){
-        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
-        GrowthStageDTO record = new GrowthStageDTO();
+//    public List<GrowthStageDTO> getGrowthStageLCIdList() {
+//        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+//        List<GrowthStageDTO> recordList = new ArrayList<>();
+//        GrowthStageDTO record = new GrowthStageDTO();
+//        try {
+//            List<Integer> LCIdList = stagedao.getGrowthStagesForLCId();
+//            for (int i = 0; i < LCIdList.size(); i++) {
+//                record.setLifeCycleId(String.valueOf(LCIdList.get(i)));
+//                recordList.add(record);
+//                record = new GrowthStageDTO();
+//            }
+//            return recordList;
+//        } catch (NoResultException e) {
+//            System.out.println("No records in growthstage table");
+//            return null;
+//        } catch (Exception exception) {
+//            System.out.println(exception + " has occurred in getGrowthStageLCIdList().");
+//            return null;
+//        }
+//    }
+//    
+//    public GrowthStageDTO getLatestGrthStgRecForLC(String lcid){
+//        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
+//        GrowthStageDTO record = new GrowthStageDTO();
+//        Date mysqlDate;
+//        String pattern = "yyyy-MM-dd";
+//        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+//        try {
+//            Growthstage stagerec = stagedao.getLatestLcRec(Integer.parseInt(lcid));
+//            record.setId(stagerec.getId().toString());
+//            record.setHarvestId(stagerec.getHarvestid().toString());
+//            record.setHarvestName(getHarvestRecForId(stagerec.getHarvestid().toString()).getHarvestName());
+//            record.setSiteName(getHarvestRecForId(stagerec.getHarvestid().toString()).getSiteName());
+//            record.setCropId(stagerec.getCropid().toString());
+//            record.setCropName(getCropForId(stagerec.toString()).getCropName());
+//            record.setProductId(stagerec.getProductid().toString());
+//            record.setProductName(getCropprodForCropProd(stagerec.getCropid().toString()
+//                    , stagerec.getProductid().toString()).getProductName());
+//            record.setCurrentStageId(stagerec.getCurrentstageid().toString());
+//            record.setCurrentStageName(getStageForCropProdStgid(stagerec.getCropid().toString()
+//                    , stagerec.getProductid().toString()
+//                    , stagerec.getCurrentstageid().toString()).getProdStageName());
+//            record.setLifeCycleId(stagerec.getLifecycleid().toString());
+//            record.setProductCount(stagerec.getCount().toString());
+//            mysqlDate = stagerec.getDate();
+//            if (mysqlDate == null) {
+//                record.setUpdateDate(null);
+//            } else {
+//                record.setUpdateDate(formatter.format(mysqlDate));
+//            }
+//            return record;
+//        }
+//        catch (NoResultException e) {
+//            System.out.println("No records in growthstage table with the given LifecycleId");
+//            return null;
+//        } catch (Exception exception) {
+//            System.out.println(exception + " has occurred in getLatestGrthStgRecForLC().");
+//            return null;
+//        }
+//
+//    }
+    
+    public int addBatchDetailsRecord(BatchDetailsDTO batchdetailsrec) {
+        BatchdetailsDAO batchdao = new BatchdetailsDAO(utx, emf);
         Date mysqlDate;
         String pattern = "yyyy-MM-dd";
         SimpleDateFormat formatter = new SimpleDateFormat(pattern);
         try {
-            Growthstage stagerec = stagedao.getLatestLcRec(Integer.parseInt(lcid));
-            record.setId(stagerec.getId().toString());
-            record.setHarvestId(stagerec.getHarvestid().toString());
-            record.setHarvestName(getHarvestRecForId(stagerec.getHarvestid().toString()).getHarvestName());
-            record.setSiteName(getHarvestRecForId(stagerec.getHarvestid().toString()).getSiteName());
-            record.setCropId(stagerec.getCropid().toString());
-            record.setCropName(getCropForId(stagerec.toString()).getCropName());
-            record.setProductId(stagerec.getProductid().toString());
-            record.setProductName(getCropprodForCropProd(stagerec.getCropid().toString()
-                    , stagerec.getProductid().toString()).getProductName());
-            record.setCurrentStageId(stagerec.getCurrentstageid().toString());
-            record.setCurrentStageName(getStageForCropProdStgid(stagerec.getCropid().toString()
-                    , stagerec.getProductid().toString()
-                    , stagerec.getCurrentstageid().toString()).getProdStageName());
-            record.setLifeCycleId(stagerec.getLifecycleid().toString());
-            record.setProductCount(stagerec.getCount().toString());
-            mysqlDate = stagerec.getDate();
-            if (mysqlDate == null) {
-                record.setUpdateDate(null);
-            } else {
-                record.setUpdateDate(formatter.format(mysqlDate));
-            }
-            return record;
-        }
-        catch (NoResultException e) {
-            System.out.println("No records in growthstage table with the given LifecycleId");
-            return null;
-        } catch (Exception exception) {
-            System.out.println(exception + " has occurred in getLatestGrthStgRecForLC().");
-            return null;
-        }
-
-    }
-    
-    public int addGrowthStageRecord(GrowthStageDTO growthstgrec) {
-        GrowthstageDAO stagedao = new GrowthstageDAO(utx, emf);
-        Date mysqlDate;
-        String pattern = "yyyy-MM-dd";
-        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
-        try {
-            Growthstage rec = new Growthstage();
-            rec.setId(Integer.valueOf(growthstgrec.getId()));
-            rec.setCropid(Integer.valueOf(growthstgrec.getCropId()));
-            rec.setHarvestid(Integer.valueOf(growthstgrec.getHarvestId()));
-            rec.setProductid(Integer.valueOf(growthstgrec.getProductId()));
-            rec.setCurrentstageid(Integer.valueOf(growthstgrec.getCurrentStageId()));
-            rec.setCount(Integer.valueOf(growthstgrec.getProductCount()));
-            rec.setLifecycleid(Integer.valueOf(growthstgrec.getLifeCycleId()));
-            mysqlDate = formatter.parse(growthstgrec.getUpdateDate());
-            rec.setDate(mysqlDate);
+            Batchdetails rec = new Batchdetails();
+            rec.setId(Integer.valueOf(batchdetailsrec.getId()));
+            rec.setCropid(Integer.valueOf(batchdetailsrec.getCropId()));
+            rec.setHarvestid(Integer.valueOf(batchdetailsrec.getHarvestId()));
+            rec.setProductid(Integer.valueOf(batchdetailsrec.getProductId()));
+            rec.setBatchid(Integer.valueOf(batchdetailsrec.getBatchId()));
+            rec.setAmount(BigDecimal.valueOf(Double.parseDouble(batchdetailsrec.getProductAmount())));
             
-            stagedao.create(rec);
+            mysqlDate = formatter.parse(batchdetailsrec.getStartDate());
+            rec.setStartdate(mysqlDate);
+            
+            batchdao.create(rec);
             return SUCCESS;
         } catch (PreexistingEntityException e) {
-            System.out.println("Record is already there for this Growthstage record");
+            System.out.println("Record is already there for this Batchdetails record");
             return DB_DUPLICATE;
         } catch (Exception exception) {
-            System.out.println(exception + " has occurred in addGrowthStageRecord.");
+            System.out.println(exception + " has occurred in addBatchDetailsRecord.");
+            return DB_SEVERE;
+        }
+    }
+    
+    public int getMaxBatchProgId() {
+        BatchprogDAO batchprogdao = new BatchprogDAO(utx, emf);
+        try {
+            return batchprogdao.getMaxBatchProgId();
+        } catch (NoResultException e) {
+            System.out.println("No records in batchprogress table for getting maximum id");
+            return 0;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in getMaxBatchProgId().");
+            //            return DB_SEVERE;
+            return 0;
+        }
+    }
+    
+    public int addBatchProgressRecord(BatchProgressDTO batchprogressrec) {
+        BatchprogDAO batchprogdao = new BatchprogDAO(utx, emf);
+        Date mysqlDate;
+        String pattern = "yyyy-MM-dd";
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        try {
+            Batchprogress rec = new Batchprogress();
+            rec.setId(Integer.valueOf(batchprogressrec.getId()));
+            rec.setBatchid(Integer.valueOf(batchprogressrec.getBatchId()));
+            rec.setStageid(Integer.valueOf(batchprogressrec.getStageId()));
+            rec.setAmount(BigDecimal.valueOf(Double.parseDouble(batchprogressrec.getProductAmount())));
+            rec.setUnit(batchprogressrec.getProductUnit());
+            
+            mysqlDate = formatter.parse(batchprogressrec.getUpdateDate());
+            rec.setDate(mysqlDate);            
+            batchprogdao.create(rec);
+            return SUCCESS;
+        } catch (PreexistingEntityException e) {
+            System.out.println("Record is already there for this Batchprogress record");
+            return DB_DUPLICATE;
+        } catch (Exception exception) {
+            System.out.println(exception + " has occurred in addBatchProgressRecord.");
             return DB_SEVERE;
         }
     }

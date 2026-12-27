@@ -40,10 +40,6 @@ public class CropDAO extends CropJpaController{
     }
     
     public List<Object[]> getActiveCropList() {
-//        EntityManager em = getEntityManager();
-//        TypedQuery<Crop> query = em.createNamedQuery("Crop.listActiveCrops", Crop.class);            
-//        List<Crop> listofcrop = query.getResultList();
-//        return listofcrop;
         EntityManager em = getEntityManager();
         try {
             Query query = em.createNamedQuery("Crop.listActiveCrops");
@@ -51,6 +47,24 @@ public class CropDAO extends CropJpaController{
         } catch (Exception e) {
             System.out.println("Error in getActiveCropList: " + e.getMessage());
             return new ArrayList<>(); // Return empty list on failure
+        } finally {
+            if (em != null) {
+                em.close();
+            }
+        }
+    }
+    
+    public Object[] getCropForHarvest(int harvestid) {
+        EntityManager em = getEntityManager();
+        try {
+            TypedQuery<Object[]> query = em.createNamedQuery("Crop.cropForHarvest", Object[].class);
+            query.setParameter("harvestid", harvestid);
+            return query.getSingleResult();
+        } catch (jakarta.persistence.NoResultException e) {
+            return null; // No matching row
+        } catch (Exception e) {
+            System.out.println("Error in getCropForHarvest: " + e.getMessage());
+            return null;
         } finally {
             if (em != null) {
                 em.close();

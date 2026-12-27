@@ -16,15 +16,15 @@ import java.util.List;
 import org.farmon.JPA.exceptions.NonexistentEntityException;
 import org.farmon.JPA.exceptions.PreexistingEntityException;
 import org.farmon.JPA.exceptions.RollbackFailureException;
-import org.farmon.entities.Growthstage;
+import org.farmon.entities.Batchdetails;
 
 /**
  *
  * @author sb
  */
-public class GrowthstageJpaController implements Serializable {
+public class BatchdetailsJpaController implements Serializable {
 
-    public GrowthstageJpaController(UserTransaction utx, EntityManagerFactory emf) {
+    public BatchdetailsJpaController(UserTransaction utx, EntityManagerFactory emf) {
         this.utx = utx;
         this.emf = emf;
     }
@@ -35,12 +35,12 @@ public class GrowthstageJpaController implements Serializable {
         return emf.createEntityManager();
     }
 
-    public void create(Growthstage growthstage) throws PreexistingEntityException, RollbackFailureException, Exception {
+    public void create(Batchdetails batchdetails) throws PreexistingEntityException, RollbackFailureException, Exception {
         EntityManager em = null;
         try {
             utx.begin();
             em = getEntityManager();
-            em.persist(growthstage);
+            em.persist(batchdetails);
             utx.commit();
         } catch (Exception ex) {
             try {
@@ -48,8 +48,8 @@ public class GrowthstageJpaController implements Serializable {
             } catch (Exception re) {
                 throw new RollbackFailureException("An error occurred attempting to roll back the transaction.", re);
             }
-            if (findGrowthstage(growthstage.getId()) != null) {
-                throw new PreexistingEntityException("Growthstage " + growthstage + " already exists.", ex);
+            if (findBatchdetails(batchdetails.getId()) != null) {
+                throw new PreexistingEntityException("Batchdetails " + batchdetails + " already exists.", ex);
             }
             throw ex;
         } finally {
@@ -59,12 +59,12 @@ public class GrowthstageJpaController implements Serializable {
         }
     }
 
-    public void edit(Growthstage growthstage) throws NonexistentEntityException, RollbackFailureException, Exception {
+    public void edit(Batchdetails batchdetails) throws NonexistentEntityException, RollbackFailureException, Exception {
         EntityManager em = null;
         try {
             utx.begin();
             em = getEntityManager();
-            growthstage = em.merge(growthstage);
+            batchdetails = em.merge(batchdetails);
             utx.commit();
         } catch (Exception ex) {
             try {
@@ -74,9 +74,9 @@ public class GrowthstageJpaController implements Serializable {
             }
             String msg = ex.getLocalizedMessage();
             if (msg == null || msg.length() == 0) {
-                Integer id = growthstage.getId();
-                if (findGrowthstage(id) == null) {
-                    throw new NonexistentEntityException("The growthstage with id " + id + " no longer exists.");
+                Integer id = batchdetails.getId();
+                if (findBatchdetails(id) == null) {
+                    throw new NonexistentEntityException("The batchdetails with id " + id + " no longer exists.");
                 }
             }
             throw ex;
@@ -92,14 +92,14 @@ public class GrowthstageJpaController implements Serializable {
         try {
             utx.begin();
             em = getEntityManager();
-            Growthstage growthstage;
+            Batchdetails batchdetails;
             try {
-                growthstage = em.getReference(Growthstage.class, id);
-                growthstage.getId();
+                batchdetails = em.getReference(Batchdetails.class, id);
+                batchdetails.getId();
             } catch (EntityNotFoundException enfe) {
-                throw new NonexistentEntityException("The growthstage with id " + id + " no longer exists.", enfe);
+                throw new NonexistentEntityException("The batchdetails with id " + id + " no longer exists.", enfe);
             }
-            em.remove(growthstage);
+            em.remove(batchdetails);
             utx.commit();
         } catch (Exception ex) {
             try {
@@ -115,19 +115,19 @@ public class GrowthstageJpaController implements Serializable {
         }
     }
 
-    public List<Growthstage> findGrowthstageEntities() {
-        return findGrowthstageEntities(true, -1, -1);
+    public List<Batchdetails> findBatchdetailsEntities() {
+        return findBatchdetailsEntities(true, -1, -1);
     }
 
-    public List<Growthstage> findGrowthstageEntities(int maxResults, int firstResult) {
-        return findGrowthstageEntities(false, maxResults, firstResult);
+    public List<Batchdetails> findBatchdetailsEntities(int maxResults, int firstResult) {
+        return findBatchdetailsEntities(false, maxResults, firstResult);
     }
 
-    private List<Growthstage> findGrowthstageEntities(boolean all, int maxResults, int firstResult) {
+    private List<Batchdetails> findBatchdetailsEntities(boolean all, int maxResults, int firstResult) {
         EntityManager em = getEntityManager();
         try {
             CriteriaQuery cq = em.getCriteriaBuilder().createQuery();
-            cq.select(cq.from(Growthstage.class));
+            cq.select(cq.from(Batchdetails.class));
             Query q = em.createQuery(cq);
             if (!all) {
                 q.setMaxResults(maxResults);
@@ -139,20 +139,20 @@ public class GrowthstageJpaController implements Serializable {
         }
     }
 
-    public Growthstage findGrowthstage(Integer id) {
+    public Batchdetails findBatchdetails(Integer id) {
         EntityManager em = getEntityManager();
         try {
-            return em.find(Growthstage.class, id);
+            return em.find(Batchdetails.class, id);
         } finally {
             em.close();
         }
     }
 
-    public int getGrowthstageCount() {
+    public int getBatchdetailsCount() {
         EntityManager em = getEntityManager();
         try {
             CriteriaQuery cq = em.getCriteriaBuilder().createQuery();
-            Root<Growthstage> rt = cq.from(Growthstage.class);
+            Root<Batchdetails> rt = cq.from(Batchdetails.class);
             cq.select(em.getCriteriaBuilder().count(rt));
             Query q = em.createQuery(cq);
             return ((Long) q.getSingleResult()).intValue();

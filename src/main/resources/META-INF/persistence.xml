@@ -27,6 +27,7 @@
     <class>org.farmon.entities.Inventory</class>
     <class>org.farmon.entities.Buyer</class>
     <class>org.farmon.entities.Productstage</class>
-    <class>org.farmon.entities.Growthstage</class>
+    <class>org.farmon.entities.Batchdetails</class>
+    <class>org.farmon.entities.Batchprogress</class>
   </persistence-unit>
 </persistence>

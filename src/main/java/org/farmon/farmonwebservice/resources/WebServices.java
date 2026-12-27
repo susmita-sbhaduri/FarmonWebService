@@ -23,6 +23,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.naming.NamingException;
 import org.farmon.farmondto.AllExpenseReportDTO;
+import org.farmon.farmondto.BatchDetailsDTO;
+import org.farmon.farmondto.BatchProgressDTO;
 import org.farmon.farmondto.BuyerDTO;
 import org.farmon.farmondto.CropDTO;
 import org.farmon.farmondto.CropProductDTO;
@@ -2846,6 +2848,33 @@ public class WebServices {
         }
     }
     
+    @Path("cropForHarvest")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String getCropForHarvest(String termDTOJSON) throws NamingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        FarmonDTO farmondto;
+        try {
+            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+            farmondto = (FarmonDTO) DTO;
+        } catch (IOException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            farmondto = new FarmonDTO();
+            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");           
+        }
+        MasterDataServices masterDataService = new MasterDataServices();
+        CropDTO croprec = masterDataService.getCropForHarvest(farmondto.getCroprec().getHarvestid());
+        farmondto.setCroprec(croprec);
+        try {
+            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+            return responseTermDTOJSON;
+        } catch (JsonProcessingException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
     @Path("nonZeroCropprod")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -4440,40 +4469,40 @@ public class WebServices {
         }
     }
     
-    @Path("grthStgCropPrdStgid")
-    @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public String getGrowthStgCropProdStgid(String termDTOJSON) throws NamingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        FarmonDTO farmondto;
-        try {
-            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
-            farmondto = (FarmonDTO) DTO;
-        } catch (IOException ex) {
-            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
-            farmondto = new FarmonDTO();
-            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
-        }
-        MasterDataServices masterDataService = new MasterDataServices();
-        List<GrowthStageDTO> growthstagelist = masterDataService.getGrowthStagesForCropProd(
-                farmondto.getGrowthstagerec().getCropId(), farmondto.getGrowthstagerec().getProductId(),
-                farmondto.getGrowthstagerec().getCurrentStageId());
-        farmondto.setGrowthstagelist(growthstagelist);
-        try {
-            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
-            return responseTermDTOJSON;
-        } catch (JsonProcessingException ex) {
-            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
-            return null;
-        }
-    }
+//    @Path("grthStgCropPrdStgid")
+//    @POST
+//    @Consumes(MediaType.APPLICATION_JSON)
+//    @Produces(MediaType.APPLICATION_JSON)
+//    public String getGrowthStgCropProdStgid(String termDTOJSON) throws NamingException {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        FarmonDTO farmondto;
+//        try {
+//            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+//            farmondto = (FarmonDTO) DTO;
+//        } catch (IOException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            farmondto = new FarmonDTO();
+//            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+//        }
+//        MasterDataServices masterDataService = new MasterDataServices();
+//        List<GrowthStageDTO> growthstagelist = masterDataService.getGrowthStagesForCropProd(
+//                farmondto.getGrowthstagerec().getCropId(), farmondto.getGrowthstagerec().getProductId(),
+//                farmondto.getGrowthstagerec().getCurrentStageId());
+//        farmondto.setGrowthstagelist(growthstagelist);
+//        try {
+//            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+//            return responseTermDTOJSON;
+//        } catch (JsonProcessingException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            return null;
+//        }
+//    }
     
-    @Path("maxGrthStgId")
+    @Path("maxBatchDtlsId")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public String getMaxGrowthStageId(String termDTOJSON) throws NamingException {
+    public String getMaxBatchDtlsId(String termDTOJSON) throws NamingException {
         ObjectMapper objectMapper = new ObjectMapper();
         FarmonDTO farmondto;
         try {
@@ -4486,10 +4515,10 @@ public class WebServices {
 //            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
         }
         MasterDataServices masterDataService = new MasterDataServices();
-        String maxid = String.valueOf(masterDataService.getMaxGrowthStageId());
-        GrowthStageDTO growthstagerec = new GrowthStageDTO();
-        growthstagerec.setId(maxid);
-        farmondto.setGrowthstagerec(growthstagerec);
+        String maxid = String.valueOf(masterDataService.getMaxBatchDtlsId());
+        BatchDetailsDTO batchdetailsrec = new BatchDetailsDTO();
+        batchdetailsrec.setId(maxid);
+        farmondto.setBatchdtlsrec(batchdetailsrec);
         try {
             String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
             return responseTermDTOJSON;
@@ -4499,11 +4528,11 @@ public class WebServices {
         }
     }
     
-    @Path("addGrowthStage")
+    @Path("maxBatchId")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public String addGrowthStageRec(String termDTOJSON) throws NamingException {
+    public String getMaxBatchId(String termDTOJSON) throws NamingException {
         ObjectMapper objectMapper = new ObjectMapper();
         FarmonDTO farmondto;
         try {
@@ -4516,7 +4545,67 @@ public class WebServices {
 //            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
         }
         MasterDataServices masterDataService = new MasterDataServices();
-        int addres = masterDataService.addGrowthStageRecord(farmondto.getGrowthstagerec());
+        String maxbatchid = String.valueOf(masterDataService.getMaxBatchId());
+        BatchDetailsDTO batchdetailsrec = new BatchDetailsDTO();
+        batchdetailsrec.setBatchId(maxbatchid);
+        farmondto.setBatchdtlsrec(batchdetailsrec);
+        try {
+            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+            return responseTermDTOJSON;
+        } catch (JsonProcessingException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
+//    @Path("addBatchDetails")
+//    @POST
+//    @Consumes(MediaType.APPLICATION_JSON)
+//    @Produces(MediaType.APPLICATION_JSON)
+//    public String getMaxGrowthStageId(String termDTOJSON) throws NamingException {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        FarmonDTO farmondto;
+//        try {
+//            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+//            farmondto = (FarmonDTO) DTO;
+//        } catch (IOException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            farmondto = new FarmonDTO();
+//            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+////            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
+//        }
+//        MasterDataServices masterDataService = new MasterDataServices();
+//        String maxid = String.valueOf(masterDataService.getMaxGrowthStageId());
+//        GrowthStageDTO growthstagerec = new GrowthStageDTO();
+//        growthstagerec.setId(maxid);
+//        farmondto.setGrowthstagerec(growthstagerec);
+//        try {
+//            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+//            return responseTermDTOJSON;
+//        } catch (JsonProcessingException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            return null;
+//        }
+//    }
+    
+    @Path("addBatchDetails")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String addBatchDetailsRec(String termDTOJSON) throws NamingException {
+        ObjectMapper objectMapper = new ObjectMapper();
+        FarmonDTO farmondto;
+        try {
+            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+            farmondto = (FarmonDTO) DTO;
+        } catch (IOException ex) {
+            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+            farmondto = new FarmonDTO();
+            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+//            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
+        }
+        MasterDataServices masterDataService = new MasterDataServices();
+        int addres = masterDataService.addBatchDetailsRecord(farmondto.getBatchdtlsrec());
         FarmonResponse farmonres = new FarmonResponse();
         farmonres.setFarmon_ADD_RES(addres);
         farmondto.setResponses(farmonres);
@@ -4529,11 +4618,11 @@ public class WebServices {
         }
     }
     
-    @Path("getLCStgIds")
+    @Path("addBatchProgress")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public String getGrowthStageLCIdList(String termDTOJSON) throws NamingException {
+    public String getAddBatchProgId(String termDTOJSON) throws NamingException {
         ObjectMapper objectMapper = new ObjectMapper();
         FarmonDTO farmondto;
         try {
@@ -4546,8 +4635,10 @@ public class WebServices {
 //            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
         }
         MasterDataServices masterDataService = new MasterDataServices();
-        List<GrowthStageDTO> growthstageLClist = masterDataService.getGrowthStageLCIdList();        
-        farmondto.setGrowthstagelist(growthstageLClist);
+        int addres = masterDataService.addBatchProgressRecord(farmondto.getBatchprogrec());
+        FarmonResponse farmonres = new FarmonResponse();
+        farmonres.setFarmon_ADD_RES(addres);
+        farmondto.setResponses(farmonres);
         try {
             String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
             return responseTermDTOJSON;
@@ -4557,34 +4648,62 @@ public class WebServices {
         }
     }
     
-    @Path("getLatestGrtStgLc")
-    @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public String getLatestGrowthStageForLCId(String termDTOJSON) throws NamingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        FarmonDTO farmondto;
-        try {
-            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
-            farmondto = (FarmonDTO) DTO;
-        } catch (IOException ex) {
-            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
-            farmondto = new FarmonDTO();
-            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
-//            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
-        }
-        MasterDataServices masterDataService = new MasterDataServices();
-        GrowthStageDTO growthstagerec = masterDataService.getLatestGrthStgRecForLC(
-                farmondto.getGrowthstagerec().getLifeCycleId());
-        farmondto.setGrowthstagerec(growthstagerec);
-        try {
-            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
-            return responseTermDTOJSON;
-        } catch (JsonProcessingException ex) {
-            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
-            return null;
-        }
-    }
+//    @Path("getLCStgIds")
+//    @POST
+//    @Consumes(MediaType.APPLICATION_JSON)
+//    @Produces(MediaType.APPLICATION_JSON)
+//    public String getGrowthStageLCIdList(String termDTOJSON) throws NamingException {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        FarmonDTO farmondto;
+//        try {
+//            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+//            farmondto = (FarmonDTO) DTO;
+//        } catch (IOException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            farmondto = new FarmonDTO();
+//            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+////            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
+//        }
+//        MasterDataServices masterDataService = new MasterDataServices();
+//        List<GrowthStageDTO> growthstageLClist = masterDataService.getGrowthStageLCIdList();        
+//        farmondto.setGrowthstagelist(growthstageLClist);
+//        try {
+//            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+//            return responseTermDTOJSON;
+//        } catch (JsonProcessingException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            return null;
+//        }
+//    }
+//    
+//    @Path("getLatestGrtStgLc")
+//    @POST
+//    @Consumes(MediaType.APPLICATION_JSON)
+//    @Produces(MediaType.APPLICATION_JSON)
+//    public String getLatestGrowthStageForLCId(String termDTOJSON) throws NamingException {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        FarmonDTO farmondto;
+//        try {
+//            Object DTO = objectMapper.readValue(termDTOJSON, FarmonDTO.class);
+//            farmondto = (FarmonDTO) DTO;
+//        } catch (IOException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            farmondto = new FarmonDTO();
+//            farmondto.getUserDto().setResponseMsg("JSON_FORMAT_PROBLEM");
+////            userdto.setResponseCode(HedwigResponseCode.JSON_FORMAT_PROBLEM);            
+//        }
+//        MasterDataServices masterDataService = new MasterDataServices();
+//        GrowthStageDTO growthstagerec = masterDataService.getLatestGrthStgRecForLC(
+//                farmondto.getGrowthstagerec().getLifeCycleId());
+//        farmondto.setGrowthstagerec(growthstagerec);
+//        try {
+//            String responseTermDTOJSON = objectMapper.writeValueAsString(farmondto);
+//            return responseTermDTOJSON;
+//        } catch (JsonProcessingException ex) {
+//            Logger.getLogger(UserDTO.class.getName()).log(Level.SEVERE, null, ex);
+//            return null;
+//        }
+//    }
     
     @Path("sensorLog")
     @POST

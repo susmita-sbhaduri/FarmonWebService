@@ -59,6 +59,9 @@
     <named-query name="Crop.listActiveCrops">
         <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c WHERE c.totalstock &gt; 0</query>
     </named-query> 
+    <named-query name="Crop.cropForHarvest">
+        <query>SELECT DISTINCT c.cropid, c.cropname FROM Crop c WHERE c.harvestid = :harvestid</query>
+    </named-query>
     <named-query name="Crop.listAllNon0Crops">
         <query>SELECT c FROM Crop c WHERE c.totalstock &gt; 0</query>
     </named-query>
@@ -405,18 +408,24 @@
     <named-query name="Productstage.getMaxStageId">
         <query>SELECT MAX(p.id) FROM Productstage p</query>
     </named-query>
-    <named-query name="Growthstage.growthStagesCropProd">
+<!--    <named-query name="Growthstage.growthStagesCropProd">
         <query>SELECT g FROM Growthstage g WHERE g.cropid = :cropid AND g.productid = :productid AND g.currentstageid = :currentstageid</query>
+    </named-query>-->
+    <named-query name="Batchdetails.maxBatchDtlsId">
+        <query>SELECT MAX(b.id) FROM Batchdetails b</query>
     </named-query>
-    <named-query name="Growthstage.maxGrowthStageId">
-        <query>SELECT MAX(g.id) FROM Growthstage g</query>
+    <named-query name="Batchdetails.maxBatchId">
+        <query>SELECT MAX(b.batchid) FROM Batchdetails b</query>
     </named-query>
-    <named-query name="Growthstage.growthStagesForLCId">
+    <named-query name="Batchprogress.maxBatchProgId">
+        <query>SELECT MAX(b.id) FROM Batchprogress b</query>
+    </named-query>
+<!--    <named-query name="Growthstage.growthStagesForLCId">
         <query>SELECT DISTINCT(g.lifecycleid) FROM Growthstage g</query>
     </named-query>
     <named-query name="Growthstage.latestLCRecord">
         <query>SELECT g FROM Growthstage g WHERE g.lifecycleid = :lcid ORDER BY g.date DESC, g.id DESC</query>
-    </named-query>
+    </named-query>-->
 <!--    <named-native-query 
         name="Resourcecrop.sumByResId" 
         result-set-mapping="RescropSummaryMapping">
